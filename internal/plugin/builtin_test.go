@@ -4,6 +4,7 @@ import (
 	"context"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/relicta-tech/relicta/v4/internal/config"
 	"github.com/relicta-tech/relicta/v4/pkg/plugin"
@@ -154,5 +155,78 @@ func TestBuiltinGitHub_DisabledDoesNothing(t *testing.T) {
 	_, _ = m.ExecuteHook(context.Background(), plugin.HookPostPublish, plugin.ReleaseContext{})
 	if got := step.calls(); len(got) != 0 {
 		t.Fatalf("disabled github entry ran: %v", got)
+	}
+}
+
+// slowStep is a built-in step with its own default timeout that waits for
+// its context, like an upload that has not finished.
+type slowStep struct{ recordingStep }
+
+func (s *slowStep) DefaultRunTimeout() time.Duration { return 7 * time.Minute }
+
+func (s *slowStep) Execute(ctx context.Context, req plugin.ExecuteRequest) (*plugin.ExecuteResponse, error) {
+	<-ctx.Done()
+	return &plugin.ExecuteResponse{Success: false, Error: ctx.Err().Error()}, nil
+}
+
+func loadedTimeout(t *testing.T, m *Manager) time.Duration {
+	t.Helper()
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	lp, ok := m.plugins["github"]
+	if !ok {
+		t.Fatal("github not loaded")
+	}
+	return lp.timeout
+}
+
+func TestBuiltinGitHub_UsesItsOwnDefaultTimeout(t *testing.T) {
+	withBuiltin(t, &slowStep{})
+	m := NewManager(githubConfig(nil))
+	if err := m.LoadPlugins(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := loadedTimeout(t, m); got != 7*time.Minute {
+		t.Fatalf("timeout = %v, want the step's own default 7m (not the 30s plugin default)", got)
+	}
+}
+
+func TestBuiltinGitHub_ConfiguredTimeoutWins(t *testing.T) {
+	withBuiltin(t, &slowStep{})
+	m := NewManager(githubConfig(func(pc *config.PluginConfig) { pc.Timeout = 90 * time.Second }))
+	if err := m.LoadPlugins(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := loadedTimeout(t, m); got != 90*time.Second {
+		t.Fatalf("timeout = %v, want the configured 90s", got)
+	}
+}
+
+func TestBuiltinGitHub_ConfiguredTimeoutIsEnforced(t *testing.T) {
+	withBuiltin(t, &slowStep{})
+	m := NewManager(githubConfig(func(pc *config.PluginConfig) { pc.Timeout = 50 * time.Millisecond }))
+	m.RegisterPlugins()
+	start := time.Now()
+	resps, err := m.ExecuteHook(context.Background(), plugin.HookPostPublish, plugin.ReleaseContext{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if time.Since(start) > 10*time.Second {
+		t.Fatalf("timeout not enforced: took %v", time.Since(start))
+	}
+	if len(resps) != 1 || resps[0].Success {
+		t.Fatalf("want one failed response after the timeout, got %+v", resps)
+	}
+}
+
+// The global cap per hook must not cut a step off before its own timeout.
+func TestHookDeadlineCoversTheLongestStep(t *testing.T) {
+	short := []pluginExecInfo{{name: "a", timeout: 30 * time.Second}}
+	if got := hookTimeout(short); got != MaxGlobalHookTimeout {
+		t.Fatalf("hookTimeout(short) = %v, want %v", got, MaxGlobalHookTimeout)
+	}
+	long := []pluginExecInfo{{name: "a", timeout: 30 * time.Second}, {name: "github", timeout: 10 * time.Minute}}
+	if got := hookTimeout(long); got != 10*time.Minute {
+		t.Fatalf("hookTimeout(long) = %v, want 10m", got)
 	}
 }

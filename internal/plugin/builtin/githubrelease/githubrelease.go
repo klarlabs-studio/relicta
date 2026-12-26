@@ -47,6 +47,11 @@ import (
 // Name is the plugin name the built-in step answers to.
 const Name = "github"
 
+// DefaultTimeout bounds one run of the step when the plugin entry sets no
+// timeout. Uploading release archives takes minutes, and a cut-off upload
+// leaves a release with some of its assets.
+const DefaultTimeout = 10 * time.Minute
+
 const (
 	defaultAPIBase    = "https://api.github.com/"
 	defaultUploadBase = "https://uploads.github.com/"
@@ -82,6 +87,10 @@ type config struct {
 	Assets               []string
 	DiscussionCategory   string
 }
+
+// DefaultRunTimeout is the timeout the plugin manager uses when the plugin
+// entry sets none.
+func (s *Step) DefaultRunTimeout() time.Duration { return DefaultTimeout }
 
 // GetInfo describes the step like the plugin did.
 func (s *Step) GetInfo() plugin.Info {

@@ -583,7 +583,7 @@ func (m *Manager) ExecuteHook(ctx context.Context, hook plugin.Hook, releaseCtx 
 
 	// Apply global timeout for all plugin executions
 	// This prevents the entire hook execution from taking too long
-	globalCtx, globalCancel := context.WithTimeout(ctx, MaxGlobalHookTimeout)
+	globalCtx, globalCancel := context.WithTimeout(ctx, hookTimeout(toExecute))
 	defer globalCancel()
 
 	// Get dry run setting (read config while we have access)
@@ -721,6 +721,19 @@ func (m *Manager) ExecuteHook(ctx context.Context, hook plugin.Hook, releaseCtx 
 	}
 
 	return filteredResults, nil
+}
+
+// hookTimeout is the deadline for one hook: MaxGlobalHookTimeout, or the
+// longest per-step timeout when a step was given more (the built-in GitHub
+// release step uploads for minutes). Each step still stops at its own timeout.
+func hookTimeout(toExecute []pluginExecInfo) time.Duration {
+	d := MaxGlobalHookTimeout
+	for _, e := range toExecute {
+		if e.timeout > d {
+			d = e.timeout
+		}
+	}
+	return d
 }
 
 // collectPluginsForHook collects plugins that support the given hook.

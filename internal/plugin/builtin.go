@@ -67,9 +67,14 @@ func (m *Manager) loadBuiltin(ctx context.Context, cfg *config.PluginConfig, p p
 		}
 	}
 
+	// An explicit timeout in the plugin entry wins; otherwise the step's own
+	// default, not the 30s meant for external plugins.
 	timeout := cfg.Timeout
 	if timeout == 0 {
 		timeout = 30 * time.Second
+		if d, ok := p.(interface{ DefaultRunTimeout() time.Duration }); ok {
+			timeout = d.DefaultRunTimeout()
+		}
 	}
 	info := p.GetInfo()
 

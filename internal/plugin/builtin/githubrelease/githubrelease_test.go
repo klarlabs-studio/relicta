@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/relicta-tech/relicta/v4/pkg/plugin"
 )
@@ -633,4 +634,13 @@ func TestCreateRaceAlreadyExistsIsNotAFailure(t *testing.T) {
 		t.Errorf("race winner not treated as existing: %v patches=%d", resp.Outputs, f.patches)
 	}
 	assertNoToken(t, resp)
+}
+
+func TestDefaultTimeoutIsMinutes(t *testing.T) {
+	if DefaultTimeout < 5*time.Minute {
+		t.Fatalf("DefaultTimeout = %v; uploads need minutes", DefaultTimeout)
+	}
+	if got := New().DefaultRunTimeout(); got != DefaultTimeout {
+		t.Fatalf("DefaultRunTimeout() = %v, want %v", got, DefaultTimeout)
+	}
 }
