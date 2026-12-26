@@ -99,7 +99,7 @@ func NewServiceFromConfig(
 	policies := buildPolicies(cfg.Policies, logger)
 
 	// Load policies from DSL files
-	dslPolicies, err := loadDSLPolicies(cfg.PolicyDir, repoPath, logger)
+	dslPolicies, policyProblems, err := loadDSLPolicies(cfg.PolicyDir, repoPath, logger)
 	if err != nil {
 		return nil, err
 	}
@@ -125,6 +125,7 @@ func NewServiceFromConfig(
 		WithCalibrationValidation(cfg.CalibrationMinAccuracy, cfg.CalibrationStrict),
 		WithEarnedTrust(cfg.EarnedTrustEnabled),
 		WithEarnedTrustSamples(cfg.EarnedTrustMinSamples, cfg.EarnedTrustFullSamples),
+		withPolicyProblems(policyProblems),
 	}
 
 	// Historical tracking runs on the store the caller resolved, and on nothing else.
@@ -283,8 +284,12 @@ func EvaluatorConfigFromGovernance(cfg *config.GovernanceConfig) evaluator.Confi
 // /etc are legitimate. The default directories are the repository's own folders, and with a
 // repository path they are read inside it only: one that is a symlink out is an error naming it,
 // not a directory quietly skipped.
-func loadDSLPolicies(policyDir, repoPath string, logger *slog.Logger) ([]policy.Policy, error) {
+//
+// It also returns each policy file or folder that exists and did not load. Those used to be log
+// lines only, so a release was evaluated without them; the caller decides whether that may go on.
+func loadDSLPolicies(policyDir, repoPath string, logger *slog.Logger) ([]policy.Policy, []string, error) {
 	var allPolicies []policy.Policy
+	var problems []string
 
 	opts := dsl.LoaderOptions{
 		IgnoreErrors: true, // Continue loading even if some files fail
@@ -295,7 +300,7 @@ func loadDSLPolicies(policyDir, repoPath string, logger *slog.Logger) ([]policy.
 	if repoPath != "" {
 		files, err := fileutil.OpenRootFiles(repoPath)
 		if err != nil {
-			return nil, fmt.Errorf("open repository for policies: %w", err)
+			return nil, nil, fmt.Errorf("open repository for policies: %w", err)
 		}
 		defer func() { _ = files.Close() }()
 		confined := opts
@@ -337,13 +342,14 @@ func loadDSLPolicies(policyDir, repoPath string, logger *slog.Logger) ([]policy.
 		// Load policies from this directory
 		result, err := loader.LoadDir(absDir)
 		if errors.Is(err, dsl.ErrOutsideRepository) {
-			return nil, fmt.Errorf("default policy directory %q: %w", dir, err)
+			return nil, nil, fmt.Errorf("default policy directory %q: %w", dir, err)
 		}
 		if err != nil {
-			logger.Debug("failed to load policies from directory",
+			logger.Warn("failed to load policies from directory",
 				"path", absDir,
 				"error", err,
 			)
+			problems = append(problems, fmt.Sprintf("policy directory %s: %v", dir, err))
 			continue
 		}
 
@@ -353,6 +359,7 @@ func loadDSLPolicies(policyDir, repoPath string, logger *slog.Logger) ([]policy.
 				"file", loadErr.File,
 				"error", loadErr.Error,
 			)
+			problems = append(problems, fmt.Sprintf("policy file %s: %v", loadErr.File, loadErr.Error))
 		}
 
 		// Add successfully loaded policies
@@ -371,5 +378,5 @@ func loadDSLPolicies(policyDir, repoPath string, logger *slog.Logger) ([]policy.
 		)
 	}
 
-	return allPolicies, nil
+	return allPolicies, problems, nil
 }

@@ -182,6 +182,10 @@ func runPlan(cmd *cobra.Command, args []string) error {
 		}
 	}
 
+	// A gate that is switched on but missing or incomplete is said here, ahead of the publish it
+	// will stop.
+	warnGovernanceGaps(app)
+
 	// Get governance risk preview if enabled
 	var riskPreview *governanceRiskPreview
 	if app.HasGovernance() {

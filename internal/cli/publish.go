@@ -431,17 +431,9 @@ func runPublishWithServices(ctx context.Context, app cliApp, repoPath, remoteURL
 	}
 
 	// Get governance evaluation for outcome tracking (if enabled)
-	var govResult *governance.EvaluateReleaseOutput
-	if app.HasGovernance() {
-		// Load legacy release for governance (it reads from same path)
-		if rel, err := getLatestRelease(ctx, app); err == nil {
-			govResult, _ = evaluateGovernanceForPublish(ctx, app, rel)
-			captureGovernanceAnalytics(ctx, app, string(run.ID()), govResult)
-			if govResult != nil && cfg.Governance.StrictMode && govResult.Decision == cgp.DecisionRejected {
-				printError("Release blocked by governance policy")
-				return fmt.Errorf("release denied by governance")
-			}
-		}
+	govResult, err := publishGovernanceGate(ctx, app, string(run.ID()))
+	if err != nil {
+		return err
 	}
 
 	// Display planned actions
@@ -521,6 +513,47 @@ func runPublishWithServices(ctx context.Context, app cliApp, repoPath, remoteURL
 	printPublishSummary(nextVersion, tagName, remoteURL)
 
 	return nil
+}
+
+// publishGovernanceGate evaluates governance for a publish and stops it when strict mode rejects
+// the release.
+//
+// With governance switched on, a gate that did not start, a policy that did not load, or (in
+// strict mode) an evaluation that failed stops the publish rather than letting it through
+// unexamined; in advisory mode a failed evaluation is shown, no longer swallowed.
+func publishGovernanceGate(ctx context.Context, app cliApp, runID string) (*governance.EvaluateReleaseOutput, error) {
+	if err := requireGovernanceGate(app); err != nil {
+		return nil, err
+	}
+	if !app.HasGovernance() {
+		return nil, nil
+	}
+	strict := cfg != nil && cfg.Governance.StrictMode
+
+	// Load legacy release for governance (it reads from same path). One that cannot be loaded
+	// cannot be evaluated: strict mode stops rather than publish unexamined.
+	rel, err := getLatestRelease(ctx, app)
+	if err != nil {
+		if strict {
+			return nil, fmt.Errorf("could not load the release for governance evaluation, not publishing: %w", err)
+		}
+		printWarning(fmt.Sprintf("Governance not evaluated: could not load the release: %v", err))
+		return nil, nil
+	}
+
+	govResult, evalErr := evaluateGovernanceForPublish(ctx, app, rel)
+	if evalErr != nil {
+		if strict {
+			return nil, fmt.Errorf("governance evaluation failed, not publishing: %w", evalErr)
+		}
+		printWarning(fmt.Sprintf("Governance evaluation failed: %v", evalErr))
+	}
+	captureGovernanceAnalytics(ctx, app, runID, govResult)
+	if govResult != nil && strict && govResult.Decision == cgp.DecisionRejected {
+		printError("Release blocked by governance policy")
+		return govResult, fmt.Errorf("release denied by governance")
+	}
+	return govResult, nil
 }
 
 // evaluateGovernanceForPublish evaluates the release for governance tracking.

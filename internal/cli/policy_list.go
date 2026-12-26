@@ -44,6 +44,12 @@ func runPolicyList(cmd *cobra.Command, args []string) error {
 			printWarning(refused.Error())
 			continue
 		}
+		if result != nil {
+			// A policy that does not load is not in effect; listing only, so say so and go on.
+			for _, loadErr := range result.Errors {
+				printWarning(fmt.Sprintf("%s did not load and is not in effect: %v", loadErr.File, loadErr.Error))
+			}
+		}
 		if err != nil || result == nil || len(result.Policies) == 0 {
 			continue
 		}

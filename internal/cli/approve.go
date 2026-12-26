@@ -344,6 +344,12 @@ func runApprove(cmd *cobra.Command, args []string) error {
 	}
 	defer closeApp(app)
 
+	// A governance gate that is switched on and missing or incomplete stops the approval: the
+	// release would be approved without the policies the project configured.
+	if err := governanceGate(app).Require("approve"); err != nil {
+		return err
+	}
+
 	// Get latest release
 	rel, err := getLatestRelease(ctx, app)
 	if err != nil {

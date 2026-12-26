@@ -127,6 +127,9 @@ type App struct {
 
 	// Cleanup tracking
 	closeables []Closeable
+
+	// governanceInitErr is why governance did not start although it is enabled.
+	governanceInitErr error
 }
 
 // New creates a new App container with the given configuration.
@@ -682,8 +685,10 @@ func (c *App) initApplicationLayer(ctx context.Context) error {
 	// Initialize Governance service (CGP) if enabled
 	if c.config.Governance.Enabled {
 		if err := c.initGovernanceService(ctx); err != nil {
-			// Governance failure is non-fatal in advisory mode
+			// Non-fatal for the container, which every command builds; kept so the commands
+			// that release can refuse to go on without the gate (see GovernanceInitError).
 			c.logger.Warn("governance service initialization failed", "error", err)
+			c.governanceInitErr = err
 		}
 		// Analytics captures governance events for trend reporting. A
 		// store failure is non-fatal — capture calls no-op on a nil service.
@@ -887,6 +892,13 @@ func (c *App) GovernanceService() *governance.Service {
 }
 
 // HasGovernance returns true if governance is enabled and initialized.
+// GovernanceInitError is why governance did not start although it is enabled, nil otherwise.
+func (c *App) GovernanceInitError() error {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.governanceInitErr
+}
+
 func (c *App) HasGovernance() bool {
 	c.mu.RLock()
 	defer c.mu.RUnlock()

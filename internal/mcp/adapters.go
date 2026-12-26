@@ -47,6 +47,9 @@ type Adapter struct {
 	// same defect as the CLI's, on a surface with no way for the caller to correct
 	// it. Empty means the default, "v".
 	tagPrefix string
+
+	// gate is the project's governance gate; Approve and Publish refuse while it has gaps.
+	gate governance.Gate
 }
 
 // AdapterOption configures the Adapter.
@@ -104,6 +107,22 @@ func WithGovernanceService(svc *governance.Service) AdapterOption {
 	return func(a *Adapter) {
 		a.governanceSvc = svc
 	}
+}
+
+// requireGate asks the governance gate before an approval or a publish: the same promise the
+// CLI keeps, on the surface agents release through.
+func (a *Adapter) requireGate(action string) error {
+	gate := a.gate
+	if gate.Service == nil {
+		gate.Service = a.governanceSvc
+	}
+	return gate.Require(action)
+}
+
+// WithGovernanceGate sets the governance gate that Approve and Publish check first. Its Service is
+// filled from WithGovernanceService when unset.
+func WithGovernanceGate(gate governance.Gate) AdapterOption {
+	return func(a *Adapter) { a.gate = gate }
 }
 
 // WithAdapterRepo sets the release repository for direct access.
@@ -554,6 +573,9 @@ type ApproveOutput struct {
 // This properly uses the DDD ApproveReleaseUseCase with HEAD validation and locking.
 // Fixes issue #31 where state transition errors occurred.
 func (a *Adapter) Approve(ctx context.Context, input ApproveInput) (*ApproveOutput, error) {
+	if err := a.requireGate("approve"); err != nil {
+		return nil, err
+	}
 	if a.releaseServices == nil {
 		return nil, fmt.Errorf("release services not configured")
 	}
@@ -631,6 +653,9 @@ type PluginResultInfo struct {
 // This properly uses the DDD PublishReleaseUseCase with step-level idempotency.
 // Fixes issue #31 where state transitions weren't properly handled.
 func (a *Adapter) Publish(ctx context.Context, input PublishInput) (*PublishOutput, error) {
+	if err := a.requireGate("publish"); err != nil {
+		return nil, err
+	}
 	if a.releaseServices == nil {
 		return nil, fmt.Errorf("release services not configured")
 	}

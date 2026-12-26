@@ -227,6 +227,11 @@ func runReleaseWorkflow(ctx context.Context, app cliApp) error {
 	if err := enforcePrePublishGates(ctx, plannedRiskScore(ctx, app)); err != nil {
 		return err
 	}
+	// A governance gate that is switched on and missing or incomplete stops the release here,
+	// before anything is bumped (see requireGovernanceGate).
+	if err := requireGovernanceGate(app); err != nil {
+		return err
+	}
 
 	// Step 2: Bump version
 	printStep(2, releaseWorkflowSteps, "Bumping version")

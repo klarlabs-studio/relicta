@@ -46,3 +46,26 @@ func TestNewServiceFromConfig_PolicyDirectories(t *testing.T) {
 	}
 }
 
+// A policy file that does not load used to be a log line, and the release was evaluated without
+// it. The service now carries each such problem, so a publish can refuse to go ahead without it.
+func TestNewServiceFromConfig_RecordsPoliciesThatDidNotLoad(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, ".relicta", "policies")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "broken.policy"), []byte(`rule "x" { when { syntax error`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "good.policy"), []byte(`rule "r" { when { risk_score > 0 } then { approve() } }`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	svc, err := NewServiceFromConfig(context.Background(), &config.GovernanceConfig{Enabled: true}, root, slog.Default(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	problems := svc.PolicyProblems()
+	if len(problems) != 1 || !strings.Contains(problems[0], "broken.policy") {
+		t.Fatalf("want one problem naming broken.policy, got %v", problems)
+	}
+}
