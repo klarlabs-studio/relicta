@@ -32,6 +32,9 @@ const (
 
 // Service provides CGP governance evaluation for release workflows.
 type Service struct {
+	// policyProblems names each policy file or folder that exists and did not load.
+	policyProblems []string
+
 	evaluator   *evaluator.Evaluator
 	memoryStore memory.Store
 	logger      *slog.Logger
@@ -797,4 +800,18 @@ func (s *Service) QuickRiskCheck(ctx context.Context, input EvaluateReleaseInput
 	}
 
 	return result.Score, result.Severity, nil
+}
+
+// withPolicyProblems records the policy files and folders that did not load.
+func withPolicyProblems(problems []string) ServiceOption {
+	return func(s *Service) { s.policyProblems = append([]string(nil), problems...) }
+}
+
+// PolicyProblems names each policy file or folder that exists and did not load. A release
+// evaluated now is evaluated without them.
+func (s *Service) PolicyProblems() []string {
+	if s == nil {
+		return nil
+	}
+	return append([]string(nil), s.policyProblems...)
 }

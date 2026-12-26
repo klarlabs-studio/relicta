@@ -8,8 +8,11 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/log"
@@ -476,12 +479,47 @@ func configureLogFile() error {
 	}
 
 	var err error
-	logFile, err = os.OpenFile(cfg.Output.LogFile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, filePermPrivate)
+	logFile, err = openLogFile(cfg.Output.LogFile)
 	if err != nil {
-		return fmt.Errorf("failed to open log file: %w", err)
+		return err
 	}
 	logger.SetOutput(logFile)
 	return nil
+}
+
+// openLogFile opens the log for appending. A log_file named by the repository's own .relicta.yaml
+// is appended to on every command, so it is opened inside the repository only: a path or
+// symlink that leads out is refused by name. From the environment or the operator's own config
+// it may point anywhere.
+func openLogFile(path string) (*os.File, error) {
+	root := repositoryRoot(context.Background())
+	if !cfg.RepositoryNames(root, "RELICTA_OUTPUT_LOG_FILE") {
+		f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, filePermPrivate) // #nosec G304 -- the operator's own setting
+		if err != nil {
+			return nil, fmt.Errorf("failed to open log file: %w", err)
+		}
+		return f, nil
+	}
+
+	files, err := fileutil.OpenRootFiles(root)
+	if err != nil {
+		return nil, fmt.Errorf("open repository root: %w", err)
+	}
+	defer func() { _ = files.Close() }()
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return nil, fmt.Errorf("failed to open log file: %w", err)
+	}
+	if files.Escapes(abs) {
+		return nil, fmt.Errorf("output.log_file %q leads outside the repository %s; a log file named "+
+			"by the repository is written inside it only (set RELICTA_OUTPUT_LOG_FILE to log elsewhere)",
+			path, files.Dir())
+	}
+	f, err := files.OpenAppend(abs, filePermPrivate)
+	if err != nil {
+		return nil, fmt.Errorf("failed to open log file: %w", err)
+	}
+	return f, nil
 }
 
 // initConfig reads in config file and ENV variables if set.

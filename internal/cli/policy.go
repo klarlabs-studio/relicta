@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
@@ -417,11 +418,22 @@ type policyTestCompactScenario struct {
 	Mismatched bool   `json:"mismatched"`
 }
 
-func loadPoliciesForTest(dir, file string) ([]policy.Policy, error) {
-	loader := dsl.NewLoader(dsl.LoaderOptions{
+func loadPoliciesForTest(ctx context.Context, dir, file string) ([]policy.Policy, error) {
+	opts := dsl.LoaderOptions{
 		IgnoreErrors: false,
 		Recursive:    true,
-	})
+	}
+	// --dir and --file are the operator's own; the default directories are the repository's,
+	// and are read inside it only.
+	if dir == "" && file == "" {
+		files, err := repoFiles(ctx)
+		if err != nil {
+			return nil, err
+		}
+		defer func() { _ = files.Close() }()
+		opts.Root = files
+	}
+	loader := dsl.NewLoader(opts)
 
 	if file != "" {
 		pol, err := loader.LoadFile(file)
@@ -445,6 +457,9 @@ func loadPoliciesForTest(dir, file string) ([]policy.Policy, error) {
 			absDir = d
 		}
 		result, err := loader.LoadDir(absDir)
+		if refused := outsideRepository(d, err); refused != nil {
+			return nil, refused
+		}
 		if err != nil || result == nil {
 			continue
 		}

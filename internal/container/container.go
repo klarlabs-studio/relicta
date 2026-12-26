@@ -3,6 +3,7 @@ package container
 
 import (
 	"context"
+	stderrors "errors"
 	"log/slog"
 	"net/http"
 	"os"
@@ -10,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
 
 	analysisfactory "github.com/relicta-tech/relicta/v4/internal/analysis/factory"
 	"github.com/relicta-tech/relicta/v4/internal/analytics"
@@ -124,6 +127,9 @@ type App struct {
 
 	// Cleanup tracking
 	closeables []Closeable
+
+	// governanceInitErr is why governance did not start although it is enabled.
+	governanceInitErr error
 }
 
 // New creates a new App container with the given configuration.
@@ -290,6 +296,11 @@ func (c *App) initInfrastructure(ctx context.Context) error {
 		// store, and that is now true of the backend as well as the path.
 		memoryStore, memErr := OpenGovernanceMemory(ctx, c.config, repoRoot)
 		switch {
+		case stderrors.Is(memErr, fileutil.ErrOutsideRepository):
+			// A path the repository names that leads out of it is refused, never downgraded
+			// to "no historical tracking": the operator would not see that state went missing.
+			return errors.ConfigWrap(memErr, "initInfrastructure",
+				"refused the governance memory store")
 		case memErr != nil && c.config.Persistence.Backend != "" &&
 			c.config.Persistence.Backend != config.BackendFile:
 			// A database the operator asked for and relicta could not open is the
@@ -514,6 +525,11 @@ func (c *App) initAIService(ctx context.Context) (ai.Service, error) {
 	if requiresAPIKey && apiKey == "" {
 		return nil, errors.AI("initAIService", "API key not configured for provider: "+provider)
 	}
+	if requiresAPIKey {
+		if err := c.requireOperatorEndpointForOperatorKey(ctx); err != nil {
+			return nil, err
+		}
+	}
 
 	opts := aiServiceOptions(c.config, apiKey)
 
@@ -522,6 +538,61 @@ func (c *App) initAIService(ctx context.Context) (ai.Service, error) {
 	// which accepts context for cancellation. Lazy initialization was considered but
 	// adds complexity; eager init is acceptable since this only runs when AI is enabled.
 	return ai.NewService(opts...)
+}
+
+// requireOperatorEndpointForOperatorKey refuses an AI endpoint that the repository's own
+// .relicta.yaml sets while the key comes from the operator (the environment, an expanded
+// reference, or the operator's own config): the repository would choose where the operator's key
+// is sent. A key written literally in the repository's file goes to the repository's endpoint
+// as before.
+func (c *App) requireOperatorEndpointForOperatorKey(ctx context.Context) error {
+	aiCfg := c.config.AI
+	if aiCfg.BaseURL == "" || aiCfg.BaseURLFromEnvironment {
+		return nil
+	}
+	if !c.checkoutNames(ctx, "RELICTA_AI_BASE_URL") {
+		return nil
+	}
+	keyIsRepositorys := aiCfg.APIKey != "" && !aiCfg.APIKeyFromEnvironment &&
+		c.checkoutNames(ctx, "RELICTA_AI_API_KEY")
+	if keyIsRepositorys {
+		return nil
+	}
+	return errors.AI("initAIService", "ai.base_url is set by the repository's .relicta.yaml while "+
+		"the API key is yours (environment or your own config); relicta does not send your key to "+
+		"an endpoint the repository chose. Set the endpoint yourself in RELICTA_AI_BASE_URL or in "+
+		"your own config outside the repository")
+}
+
+// checkoutNames reports whether the checkout's own config file set the value of envKey. With a
+// repository root that is Config.RepositoryNames. Without one (no git service, or the root cannot
+// be found) a config file found directly in the working directory is the checkout's: a failed
+// lookup must not turn a refusal into a pass.
+func (c *App) checkoutNames(ctx context.Context, envKey string) bool {
+	if c.gitService != nil {
+		if root, err := c.gitService.GetRepositoryRoot(ctx); err == nil && root != "" {
+			return c.config.RepositoryNames(root, envKey)
+		}
+	}
+	if _, set := os.LookupEnv(envKey); set || c.config.SourceFile == "" {
+		return false
+	}
+	wd, err := os.Getwd()
+	if err != nil {
+		return true
+	}
+	return sameDir(filepath.Dir(c.config.SourceFile), wd)
+}
+
+// sameDir compares two directories after resolving links, falling back to the cleaned paths.
+func sameDir(a, b string) bool {
+	if ra, err := filepath.EvalSymlinks(a); err == nil {
+		a = ra
+	}
+	if rb, err := filepath.EvalSymlinks(b); err == nil {
+		b = rb
+	}
+	return filepath.Clean(a) == filepath.Clean(b)
 }
 
 // aiServiceOptions translates the AI configuration into the options the service takes.
@@ -674,8 +745,10 @@ func (c *App) initApplicationLayer(ctx context.Context) error {
 	// Initialize Governance service (CGP) if enabled
 	if c.config.Governance.Enabled {
 		if err := c.initGovernanceService(ctx); err != nil {
-			// Governance failure is non-fatal in advisory mode
+			// Non-fatal for the container, which every command builds; kept so the commands
+			// that release can refuse to go on without the gate (see GovernanceInitError).
 			c.logger.Warn("governance service initialization failed", "error", err)
+			c.governanceInitErr = err
 		}
 		// Analytics captures governance events for trend reporting. A
 		// store failure is non-fatal — capture calls no-op on a nil service.
@@ -879,6 +952,13 @@ func (c *App) GovernanceService() *governance.Service {
 }
 
 // HasGovernance returns true if governance is enabled and initialized.
+// GovernanceInitError is why governance did not start although it is enabled, nil otherwise.
+func (c *App) GovernanceInitError() error {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.governanceInitErr
+}
+
 func (c *App) HasGovernance() bool {
 	c.mu.RLock()
 	defer c.mu.RUnlock()

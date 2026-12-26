@@ -30,7 +30,7 @@ setup(
 	}
 
 	svc := NewService(WithRepoPath(tmpDir)).(*serviceImpl)
-	pkg := svc.detectPythonPackage(tmpDir, "testpkg")
+	pkg := svc.detectPythonPackage(scanFor(t, tmpDir), "", tmpDir, "testpkg")
 
 	if pkg == nil {
 		t.Fatal("Expected package, got nil")
@@ -60,7 +60,7 @@ edition = "2021"
 	}
 
 	svc := NewService(WithRepoPath(tmpDir)).(*serviceImpl)
-	pkg := svc.detectCargoPackage(tmpDir, "testcargo")
+	pkg := svc.detectCargoPackage(scanFor(t, tmpDir), "", tmpDir, "testcargo")
 
 	if pkg == nil {
 		t.Fatal("Expected package, got nil")
@@ -255,7 +255,7 @@ go 1.21
 	}
 
 	svc := NewService(WithRepoPath(tmpDir)).(*serviceImpl)
-	pkg, err := svc.detectPackage(context.Background(), tmpDir)
+	pkg, err := svc.detectPackage(context.Background(), scanFor(t, tmpDir), "", tmpDir)
 	if err != nil {
 		t.Fatalf("detectPackage() error = %v", err)
 	}
@@ -278,7 +278,7 @@ func TestDetectPackage_NoPackage(t *testing.T) {
 	defer os.RemoveAll(tmpDir)
 
 	svc := NewService(WithRepoPath(tmpDir)).(*serviceImpl)
-	pkg, err := svc.detectPackage(context.Background(), tmpDir)
+	pkg, err := svc.detectPackage(context.Background(), scanFor(t, tmpDir), "", tmpDir)
 	if err != nil {
 		t.Fatalf("detectPackage() error = %v", err)
 	}
@@ -310,7 +310,7 @@ require (
 	}
 
 	svc := NewService(WithRepoPath(tmpDir)).(*serviceImpl)
-	pkg := svc.detectGoModule(tmpDir, "mymodule")
+	pkg := svc.detectGoModule(scanFor(t, tmpDir), "", tmpDir, "mymodule")
 
 	if pkg == nil {
 		t.Fatal("Expected package, got nil")
@@ -350,7 +350,7 @@ func TestDetectNPMPackage_Partial(t *testing.T) {
 	}
 
 	svc := NewService(WithRepoPath(tmpDir)).(*serviceImpl)
-	pkg := svc.detectNPMPackage(tmpDir, "mypackage")
+	pkg := svc.detectNPMPackage(scanFor(t, tmpDir), "", tmpDir, "mypackage")
 
 	if pkg == nil {
 		t.Fatal("Expected package, got nil")

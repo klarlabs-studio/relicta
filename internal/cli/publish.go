@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
+
 	"github.com/spf13/cobra"
 
 	"github.com/relicta-tech/relicta/v4/internal/application/governance"
@@ -99,30 +101,61 @@ func outputStepResults(results []releaseapp.StepResult) {
 // Skips a version already present, which is what makes a retried publish safe: the changelog
 // is now written before the tag, so a publish that fails afterwards leaves an entry behind,
 // and the second attempt must not insert it twice.
-func handleChangelogUpdate(rel *release.ReleaseRun) {
+//
+// changelog.file comes from the repository's own configuration, so it is written inside the
+// repository only: a path or symlink that leads out fails the publish with its name, before the
+// tag. Any other failure to write it stays a warning, as it always was.
+func handleChangelogUpdate(repoRoot string, rel *release.ReleaseRun) error {
 	if cfg.Changelog.File == "" || rel.Notes() == nil || rel.Notes().Text == "" {
-		return
+		return nil
 	}
 
 	// monorepo.changelog.root_changelog defaults to true and was read by nothing, so it was
 	// accidentally right when set and silently ignored when cleared: a project that asked for
 	// per-package changelogs only still got a repository-wide one written on every release.
 	if cfg.Monorepo.Enabled && !cfg.Monorepo.Changelog.RootChangelog {
-		return
+		return nil
+	}
+
+	files, err := fileutil.OpenRootFiles(repoRoot)
+	if err != nil {
+		return fmt.Errorf("open repository root: %w", err)
+	}
+	defer func() { _ = files.Close() }()
+
+	target, err := changelogTarget(files, "changelog.file", cfg.Changelog.File)
+	if err != nil {
+		return err
 	}
 
 	entry := changelogEntryFor(rel)
-	if changelogAlreadyContains(cfg.Changelog.File, entry) {
+	if changelogAlreadyContains(files, target, entry) {
 		printInfo(fmt.Sprintf("%s already describes this release", cfg.Changelog.File))
-		return
+		return nil
 	}
 
 	printInfo(fmt.Sprintf("Updating %s...", cfg.Changelog.File))
-	if err := updateChangelogFile(cfg.Changelog.File, entry); err != nil {
+	if err := updateChangelogFile(files, target, entry); err != nil {
 		printWarning(fmt.Sprintf("Failed to update changelog: %v", err))
 	} else {
 		printSuccess(fmt.Sprintf("Updated %s", cfg.Changelog.File))
 	}
+	return nil
+}
+
+// changelogTarget resolves a configured changelog path (relative to the working directory, as
+// it always was) and refuses one that leads outside the repository, by name or through a
+// symlink.
+func changelogTarget(files *fileutil.RootFiles, entry, path string) (string, error) {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return "", fmt.Errorf("%s %q: %w", entry, path, err)
+	}
+	if files.Escapes(abs) {
+		return "", fmt.Errorf("%s %q leads outside the repository %s; relicta writes changelogs "+
+			"only inside the repository", entry, path, files.Dir())
+	}
+	return abs, nil
 }
 
 // changelogEntryFor renders the entry to insert into the changelog: the release notes under a
@@ -152,8 +185,8 @@ func changelogEntryFor(rel *release.ReleaseRun) string {
 }
 
 // changelogAlreadyContains reports whether the changelog already carries this release's notes.
-func changelogAlreadyContains(filename, notes string) bool {
-	data, err := os.ReadFile(filename) // #nosec G304 -- user-specified changelog path
+func changelogAlreadyContains(files *fileutil.RootFiles, filename, notes string) bool {
+	data, err := files.ReadFile(filename)
 	if err != nil {
 		return false
 	}
@@ -235,11 +268,15 @@ func monorepoManifestPaths(ctx context.Context) []string {
 // bump dirtied package.json and publish then refused it. A release tool has to commit what it
 // writes, or it cannot honestly ask for a clean tree.
 func commitReleaseArtifacts(ctx context.Context, app cliApp, rel *release.ReleaseRun, ver string) error {
-	handleChangelogUpdate(rel)
+	if err := handleChangelogUpdate(repositoryRoot(ctx), rel); err != nil {
+		return err
+	}
 
 	// The packages' own changelogs, before the commit below picks them up.
 	if repoRoot, err := os.Getwd(); err == nil {
-		writePackageChangelogs(ctx, app, repoRoot)
+		if _, err := writePackageChangelogs(ctx, app, repoRoot); err != nil {
+			return err
+		}
 	}
 
 	if cfg == nil || !cfg.Workflow.AutoCommitChangelog {
@@ -394,17 +431,9 @@ func runPublishWithServices(ctx context.Context, app cliApp, repoPath, remoteURL
 	}
 
 	// Get governance evaluation for outcome tracking (if enabled)
-	var govResult *governance.EvaluateReleaseOutput
-	if app.HasGovernance() {
-		// Load legacy release for governance (it reads from same path)
-		if rel, err := getLatestRelease(ctx, app); err == nil {
-			govResult, _ = evaluateGovernanceForPublish(ctx, app, rel)
-			captureGovernanceAnalytics(ctx, app, string(run.ID()), govResult)
-			if govResult != nil && cfg.Governance.StrictMode && govResult.Decision == cgp.DecisionRejected {
-				printError("Release blocked by governance policy")
-				return fmt.Errorf("release denied by governance")
-			}
-		}
+	govResult, err := publishGovernanceGate(ctx, app, string(run.ID()))
+	if err != nil {
+		return err
 	}
 
 	// Display planned actions
@@ -484,6 +513,47 @@ func runPublishWithServices(ctx context.Context, app cliApp, repoPath, remoteURL
 	printPublishSummary(nextVersion, tagName, remoteURL)
 
 	return nil
+}
+
+// publishGovernanceGate evaluates governance for a publish and stops it when strict mode rejects
+// the release.
+//
+// With governance switched on, a gate that did not start, a policy that did not load, or (in
+// strict mode) an evaluation that failed stops the publish rather than letting it through
+// unexamined; in advisory mode a failed evaluation is shown, no longer swallowed.
+func publishGovernanceGate(ctx context.Context, app cliApp, runID string) (*governance.EvaluateReleaseOutput, error) {
+	if err := requireGovernanceGate(app); err != nil {
+		return nil, err
+	}
+	if !app.HasGovernance() {
+		return nil, nil
+	}
+	strict := cfg != nil && cfg.Governance.StrictMode
+
+	// Load legacy release for governance (it reads from same path). One that cannot be loaded
+	// cannot be evaluated: strict mode stops rather than publish unexamined.
+	rel, err := getLatestRelease(ctx, app)
+	if err != nil {
+		if strict {
+			return nil, fmt.Errorf("could not load the release for governance evaluation, not publishing: %w", err)
+		}
+		printWarning(fmt.Sprintf("Governance not evaluated: could not load the release: %v", err))
+		return nil, nil
+	}
+
+	govResult, evalErr := evaluateGovernanceForPublish(ctx, app, rel)
+	if evalErr != nil {
+		if strict {
+			return nil, fmt.Errorf("governance evaluation failed, not publishing: %w", evalErr)
+		}
+		printWarning(fmt.Sprintf("Governance evaluation failed: %v", evalErr))
+	}
+	captureGovernanceAnalytics(ctx, app, runID, govResult)
+	if govResult != nil && strict && govResult.Decision == cgp.DecisionRejected {
+		printError("Release blocked by governance policy")
+		return govResult, fmt.Errorf("release denied by governance")
+	}
+	return govResult, nil
 }
 
 // evaluateGovernanceForPublish evaluates the release for governance tracking.
@@ -582,14 +652,14 @@ func recordPublishOutcome(ctx context.Context, app cliApp, rel *release.ReleaseR
 }
 
 // updateChangelogFile updates the changelog file with new content.
-func updateChangelogFile(filename, newContent string) error {
+func updateChangelogFile(files *fileutil.RootFiles, filename, newContent string) error {
 	// Strip any "# Changelog" header from the new content if present
 	// This handles cases where the content was generated with a header
 	newContent = stripChangelogHeader(newContent)
 
 	// Read existing content
 	existingContent := ""
-	if data, err := os.ReadFile(filename); err == nil { // #nosec G304 -- user-specified changelog path
+	if data, err := files.ReadFile(filename); err == nil {
 		existingContent = string(data)
 	}
 
@@ -611,7 +681,7 @@ func updateChangelogFile(filename, newContent string) error {
 		}
 	}
 
-	return os.WriteFile(filename, []byte(finalContent), filePermReadable)
+	return files.WriteFile(filename, []byte(finalContent), filePermReadable)
 }
 
 // stripChangelogHeader removes any "# Changelog" header from the content.

@@ -54,6 +54,8 @@ type BumpPlan struct {
 	// Discovered is how many packages the globs matched, whether or not they changed. Reported
 	// so that "nothing to release" and "nothing found" stay distinguishable.
 	Discovered int
+	// RepoRoot is the repository the plan was made for; Apply writes only inside it.
+	RepoRoot string
 	// FromRef and ToRef are the range analyzed.
 	FromRef string
 	ToRef   string
@@ -156,6 +158,7 @@ func (s *BumpService) Plan(ctx context.Context, input PlanInput) (*BumpPlan, err
 	groups := s.groupByBaseRef(ctx, ws.Packages, input)
 
 	plan := &BumpPlan{
+		RepoRoot:   input.RepoRoot,
 		Discovered: len(packages),
 		FromRef:    input.FromRef,
 		ToRef:      toRef,
@@ -344,7 +347,7 @@ func (s *BumpService) versionAtRef(
 		return version.Zero, false
 	}
 
-	ver, err := s.writer.ReadVersion(ctx, staged, pkgType)
+	ver, err := s.writer.ReadVersion(ctx, staged, staged, pkgType)
 	if err != nil {
 		return version.Zero, false
 	}
@@ -397,7 +400,7 @@ func (s *BumpService) ReleaseTags(ctx context.Context, input PlanInput) ([]Packa
 		rel := relativeTo(input.RepoRoot, abs)
 
 		pkgType := packageTypeFor(abs, ws)
-		ver, readErr := s.writer.ReadVersion(ctx, abs, pkgType)
+		ver, readErr := s.writer.ReadVersion(ctx, input.RepoRoot, abs, pkgType)
 		if readErr != nil {
 			// A package with no readable version has nothing to tag. Skipping it rather than
 			// failing keeps one unversioned directory from blocking a release of the rest.
@@ -453,7 +456,7 @@ func (s *BumpService) Apply(ctx context.Context, plan *BumpPlan) ([]string, erro
 
 	written := make([]string, 0, len(plan.Packages))
 	for _, pkg := range plan.Packages {
-		if err := s.writer.WriteVersion(ctx, pkg.Path, pkg.Type, pkg.Next); err != nil {
+		if err := s.writer.WriteVersion(ctx, plan.RepoRoot, pkg.Path, pkg.Type, pkg.Next); err != nil {
 			return written, fmt.Errorf("failed to write version for %s: %w", pkg.Name, err)
 		}
 		written = append(written, pkg.Files...)

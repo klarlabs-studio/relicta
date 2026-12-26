@@ -16,6 +16,7 @@ import (
 	"github.com/pelletier/go-toml/v2"
 	"gopkg.in/yaml.v3"
 
+	"github.com/relicta-tech/relicta/v4/internal/domain/workspace"
 	"github.com/relicta-tech/relicta/v4/internal/infrastructure/git"
 )
 
@@ -85,10 +86,23 @@ func (s *serviceImpl) DiscoverPackages(ctx context.Context, opts *AnalysisOption
 		monorepoConfig = s.config.MonorepoConfig
 	}
 
+	// package_paths and shared_dirs come from .relicta.yaml in the repository: every directory is
+	// checked to be inside the root before anything in it is read, and manifests are read through
+	// the root. An entry that leads outside fails the analysis by name (workspace.OutsideRootError)
+	// rather than leaving a package out of the risk picture in silence.
+	scan, err := workspace.NewPackageScan(s.config.RepoPath)
+	if err != nil {
+		return nil, fmt.Errorf("open repository: %w", err)
+	}
+	defer func() { _ = scan.Close() }()
+
 	var packages []*Package
 
 	// Discover packages in configured paths
 	for _, pattern := range monorepoConfig.PackagePaths {
+		if !scan.Pattern(pattern) {
+			continue
+		}
 		fullPattern := filepath.Join(s.config.RepoPath, pattern)
 		matches, err := filepath.Glob(fullPattern)
 		if err != nil {
@@ -100,12 +114,15 @@ func (s *serviceImpl) DiscoverPackages(ctx context.Context, opts *AnalysisOption
 				continue
 			}
 
-			info, err := os.Stat(match)
+			if !scan.Dir(pattern, match) {
+				continue
+			}
+			info, err := scan.Stat(match)
 			if err != nil || !info.IsDir() {
 				continue
 			}
 
-			pkg, err := s.detectPackage(ctx, match)
+			pkg, err := s.detectPackage(ctx, scan, pattern, match)
 			if err != nil || pkg == nil {
 				continue
 			}
@@ -116,7 +133,7 @@ func (s *serviceImpl) DiscoverPackages(ctx context.Context, opts *AnalysisOption
 
 	// Check root directory if configured
 	if monorepoConfig.RootPackage {
-		pkg, err := s.detectPackage(ctx, s.config.RepoPath)
+		pkg, err := s.detectPackage(ctx, scan, ".", s.config.RepoPath)
 		if err == nil && pkg != nil {
 			pkg.Name = "root"
 			packages = append(packages, pkg)
@@ -125,16 +142,22 @@ func (s *serviceImpl) DiscoverPackages(ctx context.Context, opts *AnalysisOption
 
 	// Check shared directories
 	for _, sharedDir := range monorepoConfig.SharedDirs {
+		if !scan.Pattern(sharedDir) {
+			continue
+		}
 		sharedPath := filepath.Join(s.config.RepoPath, sharedDir)
-		if _, err := os.Stat(sharedPath); err == nil {
-			pkg, err := s.detectPackage(ctx, sharedPath)
+		if !scan.Dir(sharedDir, sharedPath) {
+			continue
+		}
+		if _, err := scan.Stat(sharedPath); err == nil {
+			pkg, err := s.detectPackage(ctx, scan, sharedDir, sharedPath)
 			if err == nil && pkg != nil {
 				packages = append(packages, pkg)
 			}
 		}
 	}
 
-	return packages, nil
+	return packages, scan.Err()
 }
 
 // AnalyzeBlastRadius performs a complete blast radius analysis.
@@ -511,29 +534,29 @@ func (s *serviceImpl) SuggestReleaseType(impact *Impact) string {
 }
 
 // detectPackage detects the package type and information from a directory.
-func (s *serviceImpl) detectPackage(ctx context.Context, dir string) (*Package, error) {
+func (s *serviceImpl) detectPackage(ctx context.Context, scan *workspace.PackageScan, entry, dir string) (*Package, error) {
 	relPath, err := filepath.Rel(s.config.RepoPath, dir)
 	if err != nil {
 		relPath = dir
 	}
 
 	// Check for Go module
-	if pkg := s.detectGoModule(dir, relPath); pkg != nil {
+	if pkg := s.detectGoModule(scan, entry, dir, relPath); pkg != nil {
 		return pkg, nil
 	}
 
 	// Check for npm package
-	if pkg := s.detectNPMPackage(dir, relPath); pkg != nil {
+	if pkg := s.detectNPMPackage(scan, entry, dir, relPath); pkg != nil {
 		return pkg, nil
 	}
 
 	// Check for Python package
-	if pkg := s.detectPythonPackage(dir, relPath); pkg != nil {
+	if pkg := s.detectPythonPackage(scan, entry, dir, relPath); pkg != nil {
 		return pkg, nil
 	}
 
 	// Check for Cargo package
-	if pkg := s.detectCargoPackage(dir, relPath); pkg != nil {
+	if pkg := s.detectCargoPackage(scan, entry, dir, relPath); pkg != nil {
 		return pkg, nil
 	}
 
@@ -549,10 +572,9 @@ func (s *serviceImpl) detectPackage(ctx context.Context, dir string) (*Package, 
 	return nil, nil
 }
 
-func (s *serviceImpl) detectGoModule(dir, relPath string) *Package {
-	goModPath := filepath.Join(dir, "go.mod")
-	data, err := os.ReadFile(goModPath) // #nosec G304 -- path from repo traversal
-	if err != nil {
+func (s *serviceImpl) detectGoModule(scan *workspace.PackageScan, entry, dir, relPath string) *Package {
+	data, ok := scan.ReadFile(entry, filepath.Join(dir, "go.mod"))
+	if !ok {
 		return nil
 	}
 
@@ -597,10 +619,9 @@ func (s *serviceImpl) detectGoModule(dir, relPath string) *Package {
 	}
 }
 
-func (s *serviceImpl) detectNPMPackage(dir, relPath string) *Package {
-	pkgJSONPath := filepath.Join(dir, "package.json")
-	data, err := os.ReadFile(pkgJSONPath) // #nosec G304 -- path from repo traversal
-	if err != nil {
+func (s *serviceImpl) detectNPMPackage(scan *workspace.PackageScan, entry, dir, relPath string) *Package {
+	data, ok := scan.ReadFile(entry, filepath.Join(dir, "package.json"))
+	if !ok {
 		return nil
 	}
 
@@ -635,10 +656,9 @@ func (s *serviceImpl) detectNPMPackage(dir, relPath string) *Package {
 	}
 }
 
-func (s *serviceImpl) detectPythonPackage(dir, relPath string) *Package {
+func (s *serviceImpl) detectPythonPackage(scan *workspace.PackageScan, entry, dir, relPath string) *Package {
 	// Check for pyproject.toml
-	pyprojectPath := filepath.Join(dir, "pyproject.toml")
-	if data, err := os.ReadFile(pyprojectPath); err == nil { // #nosec G304 -- path from repo traversal
+	if data, ok := scan.ReadFile(entry, filepath.Join(dir, "pyproject.toml")); ok {
 		var pyproject map[string]any
 		if err := toml.Unmarshal(data, &pyproject); err == nil {
 			name := filepath.Base(dir)
@@ -663,8 +683,7 @@ func (s *serviceImpl) detectPythonPackage(dir, relPath string) *Package {
 	}
 
 	// Check for setup.py
-	setupPath := filepath.Join(dir, "setup.py")
-	if _, err := os.Stat(setupPath); err == nil {
+	if _, err := scan.Stat(filepath.Join(dir, "setup.py")); err == nil {
 		return &Package{
 			Name: filepath.Base(dir),
 			Path: relPath,
@@ -675,10 +694,9 @@ func (s *serviceImpl) detectPythonPackage(dir, relPath string) *Package {
 	return nil
 }
 
-func (s *serviceImpl) detectCargoPackage(dir, relPath string) *Package {
-	cargoPath := filepath.Join(dir, "Cargo.toml")
-	data, err := os.ReadFile(cargoPath) // #nosec G304 -- path from repo traversal
-	if err != nil {
+func (s *serviceImpl) detectCargoPackage(scan *workspace.PackageScan, entry, dir, relPath string) *Package {
+	data, ok := scan.ReadFile(entry, filepath.Join(dir, "Cargo.toml"))
+	if !ok {
 		return nil
 	}
 

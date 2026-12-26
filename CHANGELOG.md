@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-26
+
+### ⚠️ Moved: the repository is now `klarlabs-studio/relicta`
+
+- The repository moved from `relicta-tech/relicta` to `klarlabs-studio/relicta`.
+  Old links and `git` remotes still redirect for now; update them. The Go
+  module path stays `github.com/relicta-tech/relicta/v4` in this release.
+- **Homebrew.** Relicta is now a cask in `klarlabs-studio/tap`. If you
+  installed it from `relicta-tech/tap` (the last version there is 4.3.0):
+
+  ```bash
+  brew uninstall relicta
+  brew untap relicta-tech/tap
+  brew trust klarlabs-studio/tap
+  brew install --cask klarlabs-studio/tap/relicta
+  ```
+
+  New installs need only the last two lines. Homebrew refuses casks from a
+  tap it has not been told to trust, so `brew trust` is needed once per
+  machine.
+- **Verifying releases.** From 4.4.0:
+  `gh attestation verify <archive> --repo klarlabs-studio/relicta`, and
+  cosign with the identity
+  `https://github.com/klarlabs-studio/relicta/.github/workflows/release.yaml@refs/tags/v…`.
+  Releases up to 4.3.1 were signed as `relicta-tech/relicta`; see
+  `docs/security/supply-chain-security.md`.
+- **Plugins.** The plugin registry lists only the `github` plugin. The other
+  29 were not tested against current releases and are no longer maintained;
+  installed copies keep working. The `github` plugin will be replaced by a
+  built-in step with the same configuration in 4.5.0.
+
 ### ⚠️ Upgrade notice: relicta.tech is no longer the project's domain
 
 **Upgrade to this release.** The `relicta.tech` domain expires on
@@ -20,11 +51,68 @@ to the project. Anyone can register it.
 - **New homes:** website `https://relicta.klarlabs.de`, documentation
   `https://relicta-docs.klarlabs.de`.
 - **Security reports:** use GitHub private vulnerability reporting
-  (`https://github.com/relicta-tech/relicta/security/advisories/new`).
+  (`https://github.com/klarlabs-studio/relicta/security/advisories/new`).
   `security@relicta.tech` never received mail and must not be used.
-- **Unchanged:** the Go module path `github.com/relicta-tech/relicta/v4`,
-  the plugin registry, the Homebrew tap `relicta-tech/tap/relicta`, the
-  GitHub Action, and the release assets. None of these depend on the domain.
+- **Unchanged by the domain:** the Go module path
+  `github.com/relicta-tech/relicta/v4` and the release assets. The
+  repository, the Homebrew tap and the plugin registry changed in this
+  release for another reason; see "Moved" above.
+
+### ⚠️ Behavior changes
+
+- **Workspace packages must live inside the repository.** A
+  `monorepo.package_paths` or `monorepo.shared_dirs` entry, a `go.work` `use`
+  line, a pnpm or npm workspace glob or a Cargo member that leads outside the
+  repository root, whether by `../`, an absolute path or a symlink, now fails
+  `relicta plan`, `bump`, `publish`, `release` and `blast`. The error names each
+  entry. Before, such packages were read and versioned in place. If you point
+  at a sibling checkout on purpose, release it from its own repository, or
+  move the package into this one. A symlink between two places inside the
+  repository still works, relative or absolute.
+- **Version files must live inside the repository, symlinks included.**
+  `versioning.version_files` already refused `../` paths; a file reached
+  through a symlink that leads outside is now refused too, for reading and
+  for writing.
+- **What the repository's configuration names is written inside the
+  repository.** `changelog.file` and per-package `changelog_file`,
+  `output.log_file` and `governance.memory_path` from the repository's own
+  `.relicta.yaml`, the `.relicta` state folder, and `relicta policy init`'s
+  default folder are refused, by name, when they lead outside the repository by
+  `../`, an absolute path or a symlink. A changelog outside the repository is
+  no longer written. To log or keep memory elsewhere, set
+  `RELICTA_OUTPUT_LOG_FILE` or `RELICTA_GOVERNANCE_MEMORY_PATH`, or put the
+  setting in your own config outside the repository. A `.relicta.yaml` that is
+  a symlink out of the repository is refused, and so is a default policy folder
+  (`.relicta/policies`, `.github/relicta/policies`, `policies`) that is one; an
+  explicit `governance.policy_dir` keeps working wherever it points.
+- **A governance gate that is switched on must be there.** With
+  `governance.enabled`, `relicta approve`, `relicta publish`, `relicta
+  release` and the MCP approve and publish tools stop when governance did not
+  start or a policy file or folder did not load. In strict mode publish also
+  stops when the release cannot be loaded for evaluation or the evaluation
+  fails; advisory mode now warns where it was silent. Before, all of them went
+  ahead without the gate. `relicta plan` and `relicta policy list` warn about
+  the same. Nothing changes with governance switched off.
+- **Your AI key goes only to an endpoint you chose.** When the repository's
+  own `.relicta.yaml` sets `ai.base_url` and the API key is yours (from the
+  environment, a `${VAR}` reference, or your own config), relicta stops with
+  an error instead of sending the key there. Move the endpoint to
+  `RELICTA_AI_BASE_URL` or to your own config outside the repository. A key
+  written in the repository's own file, and providers without a key
+  (Ollama), work as before. `RELICTA_AI_BASE_URL` now takes effect even when
+  no config file names `ai.base_url`.
+
+### Security
+
+- Relicta no longer reads or rewrites files outside the repository through
+  paths its files name that lead out of it by `../`, an absolute path or a
+  symlink: workspace entries, package manifests, version files, changelogs,
+  the log file, governance memory, the `.relicta` state folder and default
+  policy folders. Discovery checks each package directory before reading it,
+  and manifests, version files and changelogs are read and written through the
+  repository root (Go's `os.Root`).
+- A repository's `.relicta.yaml` can no longer choose the endpoint that
+  receives the AI API key of the person or CI job running relicta.
 
 ### Added
 
@@ -532,5 +620,6 @@ _No removed items in this release._
 - Basic plugin architecture
 - CLI interface with Cobra
 
-[Unreleased]: https://github.com/relicta-tech/relicta/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/klarlabs-studio/relicta/compare/v4.4.0...HEAD
+[4.4.0]: https://github.com/klarlabs-studio/relicta/releases/tag/v4.4.0
 [0.1.0]: https://github.com/relicta-tech/relicta/releases/tag/v0.1.0

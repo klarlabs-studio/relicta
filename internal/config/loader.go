@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
+
 	"github.com/go-viper/mapstructure/v2"
 	"github.com/spf13/viper"
 
@@ -112,6 +114,10 @@ func (l *Loader) Load() (*Config, error) {
 	// Auto-detect repository URL from git remote if not configured
 	l.autoDetectRepositoryURL(cfg)
 
+	// Where the settings came from, so the paths a repository's own file names can be kept
+	// inside that repository (see Config.RepositoryNames).
+	cfg.SourceFile = l.GetConfigPath()
+
 	// Surface AI auto-detection outcome for callers that use AI.
 	cfg.AI.AutoSelected = l.autoSelectedProvider
 	cfg.AI.DetectedProviders = l.detectedProviders
@@ -146,6 +152,10 @@ func (l *Loader) setDefaults() {
 	// AI defaults
 	l.v.SetDefault("ai.enabled", defaults.AI.Enabled)
 	l.v.SetDefault("ai.provider", defaults.AI.Provider)
+	// Known keys, so RELICTA_AI_BASE_URL and RELICTA_AI_API_KEY reach the config even when no file
+	// names them: the environment is where the operator sets the endpoint its key is sent to.
+	l.v.SetDefault("ai.base_url", defaults.AI.BaseURL)
+	l.v.SetDefault("ai.api_key", defaults.AI.APIKey)
 	l.v.SetDefault("ai.model", defaults.AI.Model)
 	l.v.SetDefault("ai.tone", defaults.AI.Tone)
 	l.v.SetDefault("ai.audience", defaults.AI.Audience)
@@ -424,6 +434,9 @@ func (l *Loader) loadConfigFile() error {
 			for _, ext := range ConfigFileExtensions {
 				configFile := filepath.Join(searchPath, name+"."+ext)
 				if _, err := os.Stat(configFile); err == nil {
+					if err := requireConfigInsideRepository(configFile); err != nil {
+						return err
+					}
 					l.v.SetConfigFile(configFile)
 					if err := l.v.ReadInConfig(); err != nil {
 						return fmt.Errorf("reading config file %s: %w", configFile, err)
@@ -448,6 +461,9 @@ func (l *Loader) loadConfigFile() error {
 	}
 
 	if configFile := findConfigInAncestors(); configFile != "" {
+		if err := requireConfigInsideRepository(configFile); err != nil {
+			return err
+		}
 		l.v.SetConfigFile(configFile)
 		if err := l.v.ReadInConfig(); err != nil {
 			return fmt.Errorf("reading config file %s: %w", configFile, err)
@@ -516,7 +532,11 @@ func findConfigInAncestors() string {
 // Hooks keep working exactly as written; they simply expand at the moment they
 // run, which is also the moment whose environment they meant.
 func (l *Loader) expandEnvVars(cfg *Config) {
-	// Expand AI API key
+	// Expand AI API key and endpoint. A value taken from the environment is the operator's,
+	// whoever wrote the reference to it; the container uses that to keep the operator's key from
+	// an endpoint the repository chose.
+	cfg.AI.APIKeyFromEnvironment = strings.Contains(cfg.AI.APIKey, "$")
+	cfg.AI.BaseURLFromEnvironment = strings.Contains(cfg.AI.BaseURL, "$")
 	cfg.AI.APIKey = expandEnvVar(cfg.AI.APIKey)
 	cfg.AI.BaseURL = expandEnvVar(cfg.AI.BaseURL)
 
@@ -945,4 +965,35 @@ func ResolveConfigFile() (string, error) {
 func ConfigExists(dir string) bool {
 	_, err := FindConfigFile(dir)
 	return err == nil
+}
+
+// requireConfigInsideRepository refuses a config file found in a repository that leads outside it
+// through a symlink. The repository's .relicta.yaml decides which files relicta writes, so it is
+// read from the repository, not from wherever a committed symlink points. A config file outside
+// any repository (the operator's own) and an explicit --config are not checked.
+func requireConfigInsideRepository(configFile string) error {
+	abs, err := filepath.Abs(configFile)
+	if err != nil {
+		return nil
+	}
+	for dir := filepath.Dir(abs); ; {
+		if _, err := os.Stat(filepath.Join(dir, ".git")); err == nil {
+			files, err := fileutil.OpenRootFiles(dir)
+			if err != nil {
+				return err
+			}
+			defer func() { _ = files.Close() }()
+			if files.Escapes(abs) {
+				return fmt.Errorf("config file %s %w %s through a symlink; relicta reads the "+
+					"repository's configuration from inside it only", configFile,
+					fileutil.ErrOutsideRepository, dir)
+			}
+			return nil
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return nil
+		}
+		dir = parent
+	}
 }

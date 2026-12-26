@@ -5,10 +5,13 @@ package cli
 // or visibility changes; just file organization.
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
 
 	"github.com/spf13/cobra"
 
@@ -91,12 +94,22 @@ func runPolicyValidate(cmd *cobra.Command, args []string) error {
 	}
 
 	// Get directories to validate
+	// --dir is the operator's own; the default directories are the repository's, and are read
+	// inside it only: one that leads out fails validation by name.
 	var dirs []string
+	var root *fileutil.RootFiles
 	if policyValidateDir != "" {
 		dirs = []string{policyValidateDir}
 	} else {
 		dirs = dsl.DefaultPolicyPaths()
+		files, err := repoFiles(cmd.Context())
+		if err != nil {
+			return err
+		}
+		defer func() { _ = files.Close() }()
+		root = files
 	}
+	var refused []error
 
 	// Track results
 	var totalFiles int
@@ -116,15 +129,17 @@ func runPolicyValidate(cmd *cobra.Command, args []string) error {
 			continue
 		}
 
-		loadErrors, err := dsl.ValidateDir(absDir)
+		loader := dsl.NewLoader(dsl.LoaderOptions{IgnoreErrors: true, Root: root})
+		result, err := loader.LoadDir(absDir)
+		if refusedErr := outsideRepository(dir, err); refusedErr != nil {
+			refused = append(refused, refusedErr)
+			fmt.Fprintf(os.Stderr, "Error: %v\n", refusedErr)
+			continue
+		}
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error validating directory %s: %v\n", dir, err)
 			continue
 		}
-
-		// Count valid files by loading the directory
-		loader := dsl.NewLoader(dsl.LoaderOptions{IgnoreErrors: true})
-		result, _ := loader.LoadDir(absDir)
 
 		if result != nil {
 			totalFiles += len(result.Policies) + len(result.Errors)
@@ -137,21 +152,11 @@ func runPolicyValidate(cmd *cobra.Command, args []string) error {
 					unresolvableFields(fmt.Sprintf("policy %q in %s", pol.Name, dir), pol)...)
 			}
 		}
+	}
 
-		// Also add any validation errors not captured in LoadResult
-		for _, loadErr := range loadErrors {
-			found := false
-			for _, existing := range allErrors {
-				if existing.File == loadErr.File {
-					found = true
-					break
-				}
-			}
-			if !found {
-				allErrors = append(allErrors, loadErr)
-				invalidFiles++
-			}
-		}
+	// A policy directory that leads outside the repository is a failure, not "no policies".
+	if len(refused) > 0 {
+		return errors.Join(refused...)
 	}
 
 	// Print results

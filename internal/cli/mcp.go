@@ -325,6 +325,8 @@ func createMCPAdapter(app *container.App) *mcp.Adapter {
 	if svc := app.GovernanceService(); svc != nil {
 		opts = append(opts, mcp.WithGovernanceService(svc))
 	}
+	// Approve and publish over MCP ask the same gate as the CLI.
+	opts = append(opts, mcp.WithGovernanceGate(governanceGate(app)))
 
 	// Adapter.Evaluate needs the repository to find the run by ID, and refuses
 	// with "release repository not configured" without it. WithAdapterRepo was

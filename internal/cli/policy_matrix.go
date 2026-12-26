@@ -107,7 +107,7 @@ func runPolicyTestMatrix(ctx context.Context, policies []policy.Policy) error {
 			baselineDir = policyTestDir
 			baselineFile = policyTestFile
 		}
-		baselinePolicies, err = loadPoliciesForTest(baselineDir, baselineFile)
+		baselinePolicies, err = loadPoliciesForTest(ctx, baselineDir, baselineFile)
 		if err != nil {
 			return err
 		}
@@ -115,7 +115,7 @@ func runPolicyTestMatrix(ctx context.Context, policies []policy.Policy) error {
 			return fmt.Errorf("no baseline policies found to test")
 		}
 
-		candidatePolicies, err = loadPoliciesForTest(policyTestCandidateDir, policyTestCandidateFile)
+		candidatePolicies, err = loadPoliciesForTest(ctx, policyTestCandidateDir, policyTestCandidateFile)
 		if err != nil {
 			return err
 		}

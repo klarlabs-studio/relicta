@@ -18,7 +18,10 @@ package container
 
 import (
 	"context"
+	"fmt"
 	"path/filepath"
+
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
 
 	"github.com/relicta-tech/relicta/v4/internal/application/governance"
 	"github.com/relicta-tech/relicta/v4/internal/config"
@@ -45,8 +48,35 @@ func OpenGovernanceMemory(
 		persistenceCfg = cfg.Persistence
 	}
 
-	return persistence.OpenGovernanceMemoryStore(
-		ctx, persistenceCfg, repoRoot, GovernanceMemoryFileDir(cfg, repoRoot))
+	fileDir := GovernanceMemoryFileDir(cfg, repoRoot)
+	if err := requireMemoryPathInside(cfg, repoRoot, fileDir); err != nil {
+		return persistence.GovernanceMemoryStore{}, err
+	}
+	return persistence.OpenGovernanceMemoryStore(ctx, persistenceCfg, repoRoot, fileDir)
+}
+
+// requireMemoryPathInside refuses a governance.memory_path that leads outside the repository when
+// the repository names it (its own .relicta.yaml) or it is relative, and so anchored to the
+// repository. The file backend rewrites memory.json there. From the environment or the
+// operator's own config an absolute path may point anywhere.
+func requireMemoryPathInside(cfg *config.Config, repoRoot, fileDir string) error {
+	if cfg == nil || cfg.Governance.MemoryPath == "" || repoRoot == "" {
+		return nil
+	}
+	if filepath.IsAbs(cfg.Governance.MemoryPath) && !cfg.RepositoryNames(repoRoot, "RELICTA_GOVERNANCE_MEMORY_PATH") {
+		return nil
+	}
+	files, err := fileutil.OpenRootFiles(repoRoot)
+	if err != nil {
+		return fmt.Errorf("open repository root: %w", err)
+	}
+	defer func() { _ = files.Close() }()
+	if files.Escapes(fileDir) {
+		return fmt.Errorf("governance.memory_path %q %w %s; memory named by the repository is "+
+			"kept inside it (set RELICTA_GOVERNANCE_MEMORY_PATH to keep it elsewhere)",
+			cfg.Governance.MemoryPath, fileutil.ErrOutsideRepository, files.Dir())
+	}
+	return nil
 }
 
 // GovernanceMemoryFileDir is where the file backend keeps memory.json for repoRoot.

@@ -1,12 +1,15 @@
 package dsl
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/relicta-tech/relicta/v4/internal/cgp/policy"
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
 )
 
 // LoaderOptions configures policy loading behavior.
@@ -15,7 +18,14 @@ type LoaderOptions struct {
 	IgnoreErrors bool
 	// Recursive searches subdirectories for policy files.
 	Recursive bool
+	// Root, when set, confines reading to the repository: a directory or file that leads outside
+	// it, by its path or through a symlink, fails with ErrOutsideRepository whatever
+	// IgnoreErrors says. Policy directories are named by the repository's configuration.
+	Root *fileutil.RootFiles
 }
+
+// ErrOutsideRepository marks a policy directory or file that leads outside the repository.
+var ErrOutsideRepository = errors.New("leads outside the repository")
 
 // LoadResult contains the outcome of loading policies.
 type LoadResult struct {
@@ -48,51 +58,18 @@ func (l *Loader) LoadDir(dir string) (*LoadResult, error) {
 		Errors:   make([]LoadError, 0),
 	}
 
-	// Check if directory exists
-	info, err := os.Stat(dir)
-	if os.IsNotExist(err) {
-		// Directory doesn't exist, return empty result
-		return result, nil
-	}
-	if err != nil {
-		return nil, fmt.Errorf("failed to stat directory: %w", err)
-	}
-	if !info.IsDir() {
-		return nil, fmt.Errorf("%s is not a directory", dir)
-	}
-
-	// Find policy files
-	var files []string
-	if l.opts.Recursive {
-		err = filepath.WalkDir(dir, func(path string, d os.DirEntry, err error) error {
-			if err != nil {
-				return err
-			}
-			if !d.IsDir() && isPolicyFile(path) {
-				files = append(files, path)
-			}
-			return nil
-		})
-	} else {
-		entries, err := os.ReadDir(dir)
-		if err != nil {
-			return nil, fmt.Errorf("failed to read directory: %w", err)
-		}
-		for _, entry := range entries {
-			if !entry.IsDir() && isPolicyFile(entry.Name()) {
-				files = append(files, filepath.Join(dir, entry.Name()))
-			}
-		}
-	}
-
-	if err != nil {
-		return nil, fmt.Errorf("failed to walk directory: %w", err)
+	files, err := l.policyFiles(dir)
+	if err != nil || files == nil {
+		return result, err
 	}
 
 	// Load each file
 	for _, file := range files {
 		pol, err := l.LoadFile(file)
 		if err != nil {
+			if errors.Is(err, ErrOutsideRepository) {
+				return result, err
+			}
 			result.Errors = append(result.Errors, LoadError{
 				File:  file,
 				Error: err,
@@ -108,11 +85,82 @@ func (l *Loader) LoadDir(dir string) (*LoadResult, error) {
 	return result, nil
 }
 
+// policyFiles lists the policy files in dir; nil without error when dir does not exist.
+func (l *Loader) policyFiles(dir string) ([]string, error) {
+	fsys, base, err := l.dirFS(dir)
+	if err != nil {
+		return nil, err
+	}
+
+	info, err := fs.Stat(fsys, base)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to stat directory: %w", err)
+	}
+	if !info.IsDir() {
+		return nil, fmt.Errorf("%s is not a directory", dir)
+	}
+
+	files := make([]string, 0)
+	if l.opts.Recursive {
+		err = fs.WalkDir(fsys, base, func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if !d.IsDir() && isPolicyFile(path) {
+				sub := path
+				if base != "." {
+					sub = strings.TrimPrefix(path, base+"/")
+				}
+				files = append(files, filepath.Join(dir, filepath.FromSlash(sub)))
+			}
+			return nil
+		})
+		if err != nil {
+			return nil, fmt.Errorf("failed to walk directory: %w", err)
+		}
+		return files, nil
+	}
+
+	entries, err := fs.ReadDir(fsys, base)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read directory: %w", err)
+	}
+	for _, entry := range entries {
+		if !entry.IsDir() && isPolicyFile(entry.Name()) {
+			files = append(files, filepath.Join(dir, entry.Name()))
+		}
+	}
+	return files, nil
+}
+
+// dirFS returns the file system to list dir in and dir's name there: the repository root when
+// one is set, refusing a dir that leads outside it, or the operating system otherwise.
+func (l *Loader) dirFS(dir string) (fs.FS, string, error) {
+	if l.opts.Root == nil {
+		abs, err := filepath.Abs(dir)
+		if err != nil {
+			return nil, "", err
+		}
+		return os.DirFS(filepath.Dir(abs)), filepath.Base(abs), nil
+	}
+	if l.opts.Root.Escapes(dir) {
+		return nil, "", fmt.Errorf("policy directory %s %w %s", dir, ErrOutsideRepository, l.opts.Root.Dir())
+	}
+	rel, err := l.opts.Root.Rel(dir)
+	if err != nil {
+		return nil, "", fmt.Errorf("policy directory %s %w %s", dir, ErrOutsideRepository, l.opts.Root.Dir())
+	}
+	return l.opts.Root.FS(), filepath.ToSlash(rel), nil
+}
+
 // LoadFile loads a single policy file.
 func (l *Loader) LoadFile(path string) (*policy.Policy, error) {
-	content, err := os.ReadFile(path)
+	content, err := l.readFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read file: %w", err)
+		return nil, err
 	}
 
 	// Use filename (without extension) as policy name
@@ -125,6 +173,24 @@ func (l *Loader) LoadFile(path string) (*policy.Policy, error) {
 	}
 
 	return pol, nil
+}
+
+func (l *Loader) readFile(path string) ([]byte, error) {
+	if l.opts.Root == nil {
+		content, err := os.ReadFile(path) // #nosec G304 -- no repository root given: the caller's own path
+		if err != nil {
+			return nil, fmt.Errorf("failed to read file: %w", err)
+		}
+		return content, nil
+	}
+	if l.opts.Root.Escapes(path) {
+		return nil, fmt.Errorf("policy file %s %w %s", path, ErrOutsideRepository, l.opts.Root.Dir())
+	}
+	content, err := l.opts.Root.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read file: %w", err)
+	}
+	return content, nil
 }
 
 // LoadString loads a policy from a string.

@@ -68,7 +68,7 @@ func runPolicyTest(cmd *cobra.Command, args []string) error {
 		return runPolicyTestMatrix(cmd.Context(), nil)
 	}
 
-	policies, err := loadPoliciesForTest(policyTestDir, policyTestFile)
+	policies, err := loadPoliciesForTest(cmd.Context(), policyTestDir, policyTestFile)
 	if err != nil {
 		return err
 	}

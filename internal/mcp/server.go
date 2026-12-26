@@ -9,6 +9,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
+
 	"go.klarlabs.de/mcp"
 	mcpmw "go.klarlabs.de/mcp/middleware"
 	"go.klarlabs.de/mcp/transport"
@@ -746,8 +748,16 @@ func (s *Server) ensureCGPService(ctx context.Context) error {
 		// an earlier session, indistinguishable from an ID that never existed, and a
 		// governance decision made over the protocol left no durable evidence at all
 		// — the opposite of the property the audit trail exists for.
+		repoPath := s.ensureRepoPath(ctx)
+		// Proposals are written under .relicta/cgp; a .relicta tree that leads out of the
+		// repository through a symlink would redirect them.
+		if repoPath != "" {
+			if err := fileutil.RequireTreeInside(repoPath, ".relicta"); err != nil {
+				return err
+			}
+		}
 		s.cgpService = cgpprotocol.NewService(s.evaluator,
-			cgpprotocol.WithStore(cgpprotocol.NewFileProposalStore(s.ensureRepoPath(ctx))))
+			cgpprotocol.WithStore(cgpprotocol.NewFileProposalStore(repoPath)))
 		return nil
 	}
 

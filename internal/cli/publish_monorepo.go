@@ -2,9 +2,13 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/relicta-tech/relicta/v4/internal/domain/workspace"
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
 
 	appmonorepo "github.com/relicta-tech/relicta/v4/internal/application/monorepo"
 	"github.com/relicta-tech/relicta/v4/internal/container"
@@ -41,9 +45,12 @@ func packageChangelogFile(repoRoot, relPath string) string {
 //
 // Returns the files it wrote so the release commit can carry them: a changelog committed after
 // the tag describes a release the tag does not contain.
-func writePackageChangelogs(ctx context.Context, app cliApp, repoRoot string) []string {
+//
+// A package's changelog is written inside the repository only: an override or a symlink that
+// leads out is refused by name, and so is a package_paths entry that does (OutsideRootError).
+func writePackageChangelogs(ctx context.Context, app cliApp, repoRoot string) ([]string, error) {
 	if cfg == nil || !cfg.Monorepo.Enabled || !cfg.Monorepo.Changelog.PerPackage {
-		return nil
+		return nil, nil
 	}
 
 	bumper := container.NewMonorepoBumper(app.GitAdapter(), nil)
@@ -56,8 +63,11 @@ func writePackageChangelogs(ctx context.Context, app cliApp, repoRoot string) []
 		FromRef:      lastReleaseTag(ctx, app),
 	})
 	if err != nil {
+		if errors.As(err, new(*workspace.OutsideRootError)) {
+			return nil, err
+		}
 		printWarning(fmt.Sprintf("Could not render per-package changelogs: %v", err))
-		return nil
+		return nil, nil
 	}
 
 	// The heading version is the one the package is being tagged at — the version its manifest
@@ -75,9 +85,18 @@ func writePackageChangelogs(ctx context.Context, app cliApp, repoRoot string) []
 		Skip:         monorepoSkipped(),
 	})
 	if err != nil {
+		if errors.As(err, new(*workspace.OutsideRootError)) {
+			return nil, err
+		}
 		printWarning(fmt.Sprintf("Could not read the package versions to render changelogs: %v", err))
-		return nil
+		return nil, nil
 	}
+
+	files, err := fileutil.OpenRootFiles(repoRoot)
+	if err != nil {
+		return nil, fmt.Errorf("open repository root: %w", err)
+	}
+	defer func() { _ = files.Close() }()
 	releasing := make(map[string]version.SemanticVersion, len(tags))
 	for _, tag := range tags {
 		releasing[tag.RelPath] = tag.Version
@@ -113,12 +132,16 @@ func writePackageChangelogs(ctx context.Context, app cliApp, repoRoot string) []
 		}
 
 		body := communication.RenderVersionHeading(entry) + "\n\n" + sections
-		file := packageChangelogFile(repoRoot, displayPath(pkg.Path, repoRoot))
+		file, err := changelogTarget(files, "changelog of "+relPath,
+			packageChangelogFile(repoRoot, displayPath(pkg.Path, repoRoot)))
+		if err != nil {
+			return written, err
+		}
 
-		if changelogAlreadyContains(file, body) {
+		if changelogAlreadyContains(files, file, body) {
 			continue
 		}
-		if err := updateChangelogFile(file, body); err != nil {
+		if err := updateChangelogFile(files, file, body); err != nil {
 			printWarning(fmt.Sprintf("Failed to update %s: %v", displayPath(file, repoRoot), err))
 			continue
 		}
@@ -128,7 +151,7 @@ func writePackageChangelogs(ctx context.Context, app cliApp, repoRoot string) []
 	if len(written) > 0 {
 		printSuccess(fmt.Sprintf("Updated %d package changelog%s", len(written), plural(len(written))))
 	}
-	return written
+	return written, nil
 }
 
 // packageIsShipping reports whether this package's own decision allows it to be released.

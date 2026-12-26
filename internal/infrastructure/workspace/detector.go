@@ -185,6 +185,15 @@ func (d *FileDetector) DiscoverPackages(ctx context.Context, ws *workspace.Works
 		return nil, ErrInvalidWorkspace
 	}
 
+	// Package paths come from the repository and the operator's config, and bump writes versions
+	// at them: every directory is checked to be inside the root before anything in it is read,
+	// and manifests are read through the root (see workspace.PackageScan).
+	scan, err := workspace.NewPackageScan(ws.RootPath)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = scan.Close() }()
+
 	packages := make([]*workspace.Package, 0)
 
 	// Use package paths from workspace, or defaults based on type
@@ -194,6 +203,9 @@ func (d *FileDetector) DiscoverPackages(ctx context.Context, ws *workspace.Works
 	}
 
 	for _, pattern := range patterns {
+		if !scan.Pattern(pattern) {
+			continue
+		}
 		// Expand glob pattern
 		fullPattern := filepath.Join(ws.RootPath, pattern)
 		matches, err := filepath.Glob(fullPattern)
@@ -212,9 +224,12 @@ func (d *FileDetector) DiscoverPackages(ctx context.Context, ws *workspace.Works
 			if d.shouldExclude(match, ws.ExcludePaths, ws.RootPath) {
 				continue
 			}
+			if !scan.Dir(pattern, match) {
+				continue
+			}
 
 			// Try to parse package at this location
-			pkg, err := d.parsePackage(ctx, match, ws)
+			pkg, err := d.parsePackage(scan, pattern, match, ws)
 			if err != nil {
 				continue
 			}
@@ -225,7 +240,9 @@ func (d *FileDetector) DiscoverPackages(ctx context.Context, ws *workspace.Works
 		}
 	}
 
-	return packages, nil
+	// Packages inside are returned with the error, so a caller that only lists can warn and go on;
+	// one that versions must stop (see workspace.OutsideRootError).
+	return packages, scan.Err()
 }
 
 // ValidateWorkspace implements workspace.Detector.
@@ -473,9 +490,13 @@ func (d *FileDetector) shouldExclude(path string, excludePatterns []string, root
 	return false
 }
 
+// errNoManifest marks a matched directory without a readable manifest of the workspace's kind.
+// A manifest that leads outside the root or cannot be read is recorded by the PackageScan.
+var errNoManifest = errors.New("no manifest")
+
 // parsePackage attempts to parse a package at the given path.
-func (d *FileDetector) parsePackage(ctx context.Context, pkgPath string, ws *workspace.Workspace) (*workspace.Package, error) {
-	info, err := os.Stat(pkgPath)
+func (d *FileDetector) parsePackage(scan *workspace.PackageScan, entry, pkgPath string, ws *workspace.Workspace) (*workspace.Package, error) {
+	info, err := scan.Stat(pkgPath)
 	if err != nil {
 		return nil, err
 	}
@@ -488,22 +509,21 @@ func (d *FileDetector) parsePackage(ctx context.Context, pkgPath string, ws *wor
 	switch ws.Type {
 	case workspace.WorkspaceTypePnpm, workspace.WorkspaceTypeNpm, workspace.WorkspaceTypeYarn,
 		workspace.WorkspaceTypeLerna, workspace.WorkspaceTypeNx, workspace.WorkspaceTypeTurborepo:
-		return d.parseNodePackage(pkgPath, ws.RootPath)
+		return d.parseNodePackage(scan, entry, pkgPath, ws.RootPath)
 	case workspace.WorkspaceTypeGoModule:
-		return d.parseGoModule(pkgPath, ws.RootPath)
+		return d.parseGoModule(scan, entry, pkgPath, ws.RootPath)
 	case workspace.WorkspaceTypeCargo:
-		return d.parseCargoPackage(pkgPath, ws.RootPath)
+		return d.parseCargoPackage(scan, entry, pkgPath, ws.RootPath)
 	default:
 		return d.parseGenericPackage(pkgPath, ws.RootPath)
 	}
 }
 
 // parseNodePackage parses a Node.js package from package.json.
-func (d *FileDetector) parseNodePackage(pkgPath, rootPath string) (*workspace.Package, error) {
-	pkgJSONPath := filepath.Join(pkgPath, "package.json")
-	content, err := os.ReadFile(pkgJSONPath)
-	if err != nil {
-		return nil, err
+func (d *FileDetector) parseNodePackage(scan *workspace.PackageScan, entry, pkgPath, rootPath string) (*workspace.Package, error) {
+	content, ok := scan.ReadFile(entry, filepath.Join(pkgPath, "package.json"))
+	if !ok {
+		return nil, errNoManifest
 	}
 
 	var pkgJSON struct {
@@ -533,11 +553,10 @@ func (d *FileDetector) parseNodePackage(pkgPath, rootPath string) (*workspace.Pa
 }
 
 // parseGoModule parses a Go module from go.mod.
-func (d *FileDetector) parseGoModule(pkgPath, rootPath string) (*workspace.Package, error) {
-	goModPath := filepath.Join(pkgPath, "go.mod")
-	content, err := os.ReadFile(goModPath)
-	if err != nil {
-		return nil, err
+func (d *FileDetector) parseGoModule(scan *workspace.PackageScan, entry, pkgPath, rootPath string) (*workspace.Package, error) {
+	content, ok := scan.ReadFile(entry, filepath.Join(pkgPath, "go.mod"))
+	if !ok {
+		return nil, errNoManifest
 	}
 
 	// Simple parsing of go.mod
@@ -566,11 +585,10 @@ func (d *FileDetector) parseGoModule(pkgPath, rootPath string) (*workspace.Packa
 }
 
 // parseCargoPackage parses a Cargo package from Cargo.toml.
-func (d *FileDetector) parseCargoPackage(pkgPath, rootPath string) (*workspace.Package, error) {
-	cargoPath := filepath.Join(pkgPath, "Cargo.toml")
-	content, err := os.ReadFile(cargoPath)
-	if err != nil {
-		return nil, err
+func (d *FileDetector) parseCargoPackage(scan *workspace.PackageScan, entry, pkgPath, rootPath string) (*workspace.Package, error) {
+	content, ok := scan.ReadFile(entry, filepath.Join(pkgPath, "Cargo.toml"))
+	if !ok {
+		return nil, errNoManifest
 	}
 
 	// Simple TOML parsing for [package] section

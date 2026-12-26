@@ -17,9 +17,16 @@ import (
 func runPolicyList(cmd *cobra.Command, args []string) error {
 	dirs := dsl.DefaultPolicyPaths()
 
+	files, err := repoFiles(cmd.Context())
+	if err != nil {
+		return err
+	}
+	defer func() { _ = files.Close() }()
+
 	loader := dsl.NewLoader(dsl.LoaderOptions{
 		IgnoreErrors: true,
 		Recursive:    true,
+		Root:         files,
 	})
 
 	var totalPolicies int
@@ -32,6 +39,17 @@ func runPolicyList(cmd *cobra.Command, args []string) error {
 		}
 
 		result, err := loader.LoadDir(absDir)
+		if refused := outsideRepository(dir, err); refused != nil {
+			// Listing only: say so and show the rest. Evaluation and validation refuse.
+			printWarning(refused.Error())
+			continue
+		}
+		if result != nil {
+			// A policy that does not load is not in effect; listing only, so say so and go on.
+			for _, loadErr := range result.Errors {
+				printWarning(fmt.Sprintf("%s did not load and is not in effect: %v", loadErr.File, loadErr.Error))
+			}
+		}
 		if err != nil || result == nil || len(result.Policies) == 0 {
 			continue
 		}

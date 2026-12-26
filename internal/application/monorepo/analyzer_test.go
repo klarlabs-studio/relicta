@@ -149,7 +149,7 @@ type mockVersionReader struct {
 	versions map[string]version.SemanticVersion
 }
 
-func (m *mockVersionReader) ReadVersion(ctx context.Context, pkgPath string, pkgType monorepo.PackageType) (version.SemanticVersion, error) {
+func (m *mockVersionReader) ReadVersion(ctx context.Context, _ string, pkgPath string, pkgType monorepo.PackageType) (version.SemanticVersion, error) {
 	if ver, ok := m.versions[pkgPath]; ok {
 		return ver, nil
 	}

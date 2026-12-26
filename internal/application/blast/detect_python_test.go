@@ -17,7 +17,7 @@ version = "1.2.3"
 	}
 
 	s := &serviceImpl{}
-	pkg := s.detectPythonPackage(dir, "pkg")
+	pkg := s.detectPythonPackage(scanFor(t, dir), "", dir, "pkg")
 	if pkg == nil {
 		t.Fatal("expected package, got nil")
 	}
@@ -46,7 +46,7 @@ packages = ["mylib"]
 	}
 
 	s := &serviceImpl{}
-	pkg := s.detectPythonPackage(dir, "libs/mylib")
+	pkg := s.detectPythonPackage(scanFor(t, dir), "", dir, "libs/mylib")
 	if pkg == nil {
 		t.Fatal("expected package, got nil")
 	}
@@ -66,7 +66,7 @@ func TestDetectPythonPackage_SetupPy(t *testing.T) {
 	}
 
 	s := &serviceImpl{}
-	pkg := s.detectPythonPackage(dir, ".")
+	pkg := s.detectPythonPackage(scanFor(t, dir), "", dir, ".")
 	if pkg == nil {
 		t.Fatal("expected package, got nil")
 	}
@@ -79,7 +79,7 @@ func TestDetectPythonPackage_NoPython(t *testing.T) {
 	dir := t.TempDir()
 
 	s := &serviceImpl{}
-	pkg := s.detectPythonPackage(dir, ".")
+	pkg := s.detectPythonPackage(scanFor(t, dir), "", dir, ".")
 	if pkg != nil {
 		t.Errorf("expected nil, got %+v", pkg)
 	}
@@ -96,7 +96,7 @@ func TestDetectPythonPackage_InvalidToml(t *testing.T) {
 	}
 
 	s := &serviceImpl{}
-	pkg := s.detectPythonPackage(dir, ".")
+	pkg := s.detectPythonPackage(scanFor(t, dir), "", dir, ".")
 	if pkg == nil {
 		t.Fatal("expected fallback to setup.py")
 	}

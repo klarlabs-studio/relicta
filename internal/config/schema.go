@@ -11,6 +11,9 @@ import (
 
 // Config is the root configuration for Relicta.
 type Config struct {
+	// SourceFile is the config file the settings were read from, "" for none. Set by the loader;
+	// never read from or written to a file.
+	SourceFile string `mapstructure:"-" json:"-" yaml:"-"`
 	// Versioning configures version management.
 	Versioning VersioningConfig `mapstructure:"versioning" json:"versioning"`
 	// Git configures git operations and authentication.
@@ -355,6 +358,10 @@ type AIConfig struct {
 	Model string `mapstructure:"model" json:"model"`
 	// APIKey is the API key (can use environment variable expansion).
 	APIKey string `mapstructure:"api_key" json:"api_key,omitempty"`
+	// APIKeyFromEnvironment and BaseURLFromEnvironment are set by the loader when the value was
+	// expanded from an environment variable. Never read from or written to a file.
+	APIKeyFromEnvironment  bool `mapstructure:"-" json:"-" yaml:"-"`
+	BaseURLFromEnvironment bool `mapstructure:"-" json:"-" yaml:"-"`
 	// BaseURL is the API base URL (for custom endpoints).
 	// For Ollama, defaults to "http://localhost:11434/v1".
 	// For Azure OpenAI, use https://YOUR_RESOURCE.openai.azure.com/openai/deployments/YOUR_DEPLOYMENT.

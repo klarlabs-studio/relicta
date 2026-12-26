@@ -115,15 +115,15 @@ func TestARetryDoesNotWriteTheSameChangelogEntryTwice(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "CHANGELOG.md")
 	notes := "## [0.1.0] - 2026-08-14\n\n### Fixed\n\n- a bugfix"
 
-	if err := updateChangelogFile(path, notes); err != nil {
+	if err := updateChangelogFile(rootFilesFor(t, filepath.Dir(path)), path, notes); err != nil {
 		t.Fatalf("updateChangelogFile: %v", err)
 	}
-	if !changelogAlreadyContains(path, notes) {
+	if !changelogAlreadyContains(rootFilesFor(t, filepath.Dir(path)), path, notes) {
 		t.Fatal("the entry just written is not recognized, so a retried publish would " +
 			"insert 0.1.0 into the changelog a second time")
 	}
 
-	if changelogAlreadyContains(path, "## [0.2.0] - 2026-08-15\n\n### Added\n\n- a feature") {
+	if changelogAlreadyContains(rootFilesFor(t, filepath.Dir(path)), path, "## [0.2.0] - 2026-08-15\n\n### Added\n\n- a feature") {
 		t.Error("a different version is reported as already present, which would silence " +
 			"the changelog for every release after the first")
 	}
@@ -132,7 +132,7 @@ func TestARetryDoesNotWriteTheSameChangelogEntryTwice(t *testing.T) {
 func TestAnAbsentChangelogIsNotReportedAsAlreadyWritten(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "CHANGELOG.md")
 
-	if changelogAlreadyContains(missing, "## [0.1.0]\n- something") {
+	if changelogAlreadyContains(rootFilesFor(t, filepath.Dir(missing)), missing, "## [0.1.0]\n- something") {
 		t.Error("a changelog that does not exist reported the entry as present, which would " +
 			"skip writing it entirely")
 	}

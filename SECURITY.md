@@ -63,6 +63,13 @@ We take security vulnerabilities seriously. If you discover a security issue, pl
 
 ## Security Best Practices for Users
 
+### Trust the checkout you release
+
+Relicta runs the hooks and plugins a repository configures, with your rights; do not run it on
+a checkout you do not trust. Paths that a repository's own files name (changelog, log file,
+version files, package paths, the `.relicta` state folder) are read and written inside that
+repository only, but that does not make an untrusted checkout safe to run relicta on.
+
 ### Configuration
 
 ```yaml
