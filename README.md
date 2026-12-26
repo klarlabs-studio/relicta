@@ -166,6 +166,8 @@ The easiest way to use Relicta in your CI/CD pipeline:
 
 **No Go, Make, or build tools required!** The action automatically downloads the correct binary, verifies checksums, and handles the entire release workflow. See the [GitHub Action documentation](https://github.com/relicta-tech/relicta-action) for details.
 
+> Relicta runs the hooks and plugins a repository configures; do not run it on a checkout you do not trust, for example on pull requests from forks. See [SECURITY.md](SECURITY.md).
+
 ## Quick Start
 
 > **New to Relicta?** See the [Quick Start Guide](docs/quick-start.md) for a comprehensive walkthrough.
