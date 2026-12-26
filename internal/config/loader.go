@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
+
 	"github.com/go-viper/mapstructure/v2"
 	"github.com/spf13/viper"
 
@@ -111,6 +113,10 @@ func (l *Loader) Load() (*Config, error) {
 
 	// Auto-detect repository URL from git remote if not configured
 	l.autoDetectRepositoryURL(cfg)
+
+	// Where the settings came from, so the paths a repository's own file names can be kept
+	// inside that repository (see Config.RepositoryNames).
+	cfg.SourceFile = l.GetConfigPath()
 
 	// Surface AI auto-detection outcome for callers that use AI.
 	cfg.AI.AutoSelected = l.autoSelectedProvider
@@ -424,6 +430,9 @@ func (l *Loader) loadConfigFile() error {
 			for _, ext := range ConfigFileExtensions {
 				configFile := filepath.Join(searchPath, name+"."+ext)
 				if _, err := os.Stat(configFile); err == nil {
+					if err := requireConfigInsideRepository(configFile); err != nil {
+						return err
+					}
 					l.v.SetConfigFile(configFile)
 					if err := l.v.ReadInConfig(); err != nil {
 						return fmt.Errorf("reading config file %s: %w", configFile, err)
@@ -448,6 +457,9 @@ func (l *Loader) loadConfigFile() error {
 	}
 
 	if configFile := findConfigInAncestors(); configFile != "" {
+		if err := requireConfigInsideRepository(configFile); err != nil {
+			return err
+		}
 		l.v.SetConfigFile(configFile)
 		if err := l.v.ReadInConfig(); err != nil {
 			return fmt.Errorf("reading config file %s: %w", configFile, err)
@@ -945,4 +957,35 @@ func ResolveConfigFile() (string, error) {
 func ConfigExists(dir string) bool {
 	_, err := FindConfigFile(dir)
 	return err == nil
+}
+
+// requireConfigInsideRepository refuses a config file found in a repository that leads outside it
+// through a symlink. The repository's .relicta.yaml decides which files relicta writes, so it is
+// read from the repository, not from wherever a committed symlink points. A config file outside
+// any repository (the operator's own) and an explicit --config are not checked.
+func requireConfigInsideRepository(configFile string) error {
+	abs, err := filepath.Abs(configFile)
+	if err != nil {
+		return nil
+	}
+	for dir := filepath.Dir(abs); ; {
+		if _, err := os.Stat(filepath.Join(dir, ".git")); err == nil {
+			files, err := fileutil.OpenRootFiles(dir)
+			if err != nil {
+				return err
+			}
+			defer func() { _ = files.Close() }()
+			if files.Escapes(abs) {
+				return fmt.Errorf("config file %s %w %s through a symlink; relicta reads the "+
+					"repository's configuration from inside it only", configFile,
+					fileutil.ErrOutsideRepository, dir)
+			}
+			return nil
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return nil
+		}
+		dir = parent
+	}
 }

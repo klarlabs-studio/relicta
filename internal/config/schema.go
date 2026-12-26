@@ -11,6 +11,9 @@ import (
 
 // Config is the root configuration for Relicta.
 type Config struct {
+	// SourceFile is the config file the settings were read from, "" for none. Set by the loader;
+	// never read from or written to a file.
+	SourceFile string `mapstructure:"-" json:"-" yaml:"-"`
 	// Versioning configures version management.
 	Versioning VersioningConfig `mapstructure:"versioning" json:"versioning"`
 	// Git configures git operations and authentication.
