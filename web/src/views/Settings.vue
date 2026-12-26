@@ -316,7 +316,7 @@ const maskedApiKey = computed(() => {
           <div class="flex justify-between">
             <span class="text-muted-foreground">Documentation</span>
             <a
-              href="https://github.com/relicta-tech/relicta"
+              href="https://github.com/klarlabs-studio/relicta"
               target="_blank"
               class="text-primary hover:underline"
             >

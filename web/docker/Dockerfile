@@ -23,7 +23,7 @@ LABEL org.opencontainers.image.title="Relicta dashboard"
 LABEL org.opencontainers.image.description="Relicta web dashboard served by nginx"
 LABEL org.opencontainers.image.vendor="Relicta Team"
 LABEL org.opencontainers.image.authors="Relicta Team"
-LABEL org.opencontainers.image.source="https://github.com/relicta-tech/relicta"
+LABEL org.opencontainers.image.source="https://github.com/klarlabs-studio/relicta"
 
 # Copy custom nginx config
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf

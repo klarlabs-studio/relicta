@@ -118,7 +118,7 @@ func (m SuccessModel) View() string {
 	b.WriteString("\n")
 
 	// Documentation link
-	b.WriteString(m.styles.subtle.Render("📚 Documentation: https://github.com/relicta-tech/relicta"))
+	b.WriteString(m.styles.subtle.Render("📚 Documentation: https://github.com/klarlabs-studio/relicta"))
 	b.WriteString("\n\n")
 
 	// Environment variables reminder
