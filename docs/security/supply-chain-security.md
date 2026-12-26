@@ -78,10 +78,25 @@ gh attestation verify --digest sha256:CHECKSUM \
 ```
 
 ### Verify Relicta Binary
+
+Releases from v4.4.0 are built in `klarlabs-studio/relicta`:
+
 ```bash
-gh attestation verify relicta_Linux_x86_64.tar.gz \
-  --owner relicta-tech \
-  --repo relicta
+gh attestation verify relicta_linux_amd64.tar.gz \
+  --repo klarlabs-studio/relicta
+```
+
+Releases up to v4.3.1 were built before the repository moved from
+`relicta-tech`, and their signing identity names `relicta-tech/relicta`. Verify
+them with the cosign bundle published next to `checksums.txt`, then check the
+archive against `checksums.txt`:
+
+```bash
+cosign verify-blob --bundle checksums.txt.sigstore.json \
+  --certificate-identity-regexp '^https://github.com/relicta-tech/relicta/\.github/workflows/release\.yaml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  checksums.txt
+sha256sum --check --ignore-missing checksums.txt
 ```
 
 ## Implementation Status

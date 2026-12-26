@@ -470,7 +470,7 @@ relicta publish --dry-run
 ### Search Issues
 
 Check if your issue is already reported:
-- [GitHub Issues](https://github.com/relicta-tech/relicta/issues)
+- [GitHub Issues](https://github.com/klarlabs-studio/relicta/issues)
 
 ### Report a Bug
 
@@ -506,8 +506,8 @@ If you found a bug, please report it with:
 
 ### Ask Questions
 
-- [GitHub Discussions](https://github.com/relicta-tech/relicta/discussions)
-- [Issues](https://github.com/relicta-tech/relicta/issues/new)
+- [GitHub Discussions](https://github.com/klarlabs-studio/relicta/discussions)
+- [Issues](https://github.com/klarlabs-studio/relicta/issues/new)
 
 ---
 

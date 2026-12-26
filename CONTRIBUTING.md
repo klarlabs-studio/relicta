@@ -24,7 +24,7 @@ By participating in this project, you agree to maintain a respectful and inclusi
    ```
 3. Add the upstream remote:
    ```bash
-   git remote add upstream https://github.com/relicta-tech/relicta.git
+   git remote add upstream https://github.com/klarlabs-studio/relicta.git
    ```
 4. Install dependencies:
    ```bash
