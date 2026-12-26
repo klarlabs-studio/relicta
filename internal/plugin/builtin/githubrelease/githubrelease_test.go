@@ -108,7 +108,16 @@ func newTestStep(srv *httptest.Server, dir string) *Step {
 	s.uploadBase = srv.URL + "/uploads/"
 	s.httpClient = srv.Client()
 	s.workDir = dir
+	s.inCI = func() bool { return true } // most tests describe the CI run
 	return s
+}
+
+// onWorkstation makes the environment look like a person's computer.
+func onWorkstation(t *testing.T) {
+	t.Helper()
+	t.Setenv("CI", "")
+	t.Setenv("GITHUB_ACTIONS", "")
+	t.Setenv(EnvLocal, "")
 }
 
 func releaseCtx() plugin.ReleaseContext {
@@ -642,5 +651,112 @@ func TestDefaultTimeoutIsMinutes(t *testing.T) {
 	}
 	if got := New().DefaultRunTimeout(); got != DefaultTimeout {
 		t.Fatalf("DefaultRunTimeout() = %v, want %v", got, DefaultTimeout)
+	}
+}
+
+// On a person's computer the step creates nothing by default: CI publishes
+// the release there. The publish succeeds and the message says why.
+func TestWorkstationDefault_CreatesNothingAndSaysWhy(t *testing.T) {
+	onWorkstation(t)
+	t.Setenv("GITHUB_TOKEN", "")
+	t.Setenv("GH_TOKEN", "")
+	f, srv := newFakeGitHub(t)
+	s := newTestStep(srv, t.TempDir())
+	s.inCI = detectCI
+
+	resp := execute(t, s, map[string]any{"draft": false, "assets": []any{"dist/*.tar.gz"}}, false)
+	if !resp.Success {
+		t.Fatalf("publish failed on a workstation: %s", resp.Error)
+	}
+	if len(f.paths) != 0 {
+		t.Fatalf("called GitHub on a workstation: %v", f.paths)
+	}
+	for _, want := range []string{"CI publishes the release", "local: true", "--github-release"} {
+		if !strings.Contains(resp.Message, want) {
+			t.Errorf("message %q does not contain %q", resp.Message, want)
+		}
+	}
+	if resp.Outputs["skipped"] != true {
+		t.Errorf("outputs = %v, want skipped", resp.Outputs)
+	}
+
+	v, err := s.Validate(context.Background(), map[string]any{"draft": false})
+	if err != nil || !v.Valid {
+		t.Fatalf("a workstation without a token must load the step: %+v %v", v, err)
+	}
+}
+
+func TestWorkstationDryRunSaysItWouldSkip(t *testing.T) {
+	onWorkstation(t)
+	f, srv := newFakeGitHub(t)
+	s := newTestStep(srv, t.TempDir())
+	s.inCI = detectCI
+
+	resp := execute(t, s, nil, true)
+	if !resp.Success || len(f.paths) != 0 || !strings.Contains(resp.Message, "local: true") {
+		t.Fatalf("dry run on a workstation: %+v calls=%v", resp, f.paths)
+	}
+}
+
+func TestWorkstationWithLocalTrue_Creates(t *testing.T) {
+	onWorkstation(t)
+	t.Setenv("GITHUB_TOKEN", testToken)
+	f, srv := newFakeGitHub(t)
+	s := newTestStep(srv, t.TempDir())
+	s.inCI = detectCI
+
+	resp := execute(t, s, map[string]any{"local": true}, false)
+	if !resp.Success || len(f.createBodies) != 1 {
+		t.Fatalf("local: true did not create the release: %+v creates=%d", resp, len(f.createBodies))
+	}
+	if _, sent := f.createBodies[0]["local"]; sent {
+		t.Error("the local switch was sent to GitHub")
+	}
+}
+
+func TestWorkstationWithFlag_Creates(t *testing.T) {
+	onWorkstation(t)
+	t.Setenv(EnvLocal, "true") // what --github-release sets
+	t.Setenv("GITHUB_TOKEN", testToken)
+	f, srv := newFakeGitHub(t)
+	s := newTestStep(srv, t.TempDir())
+	s.inCI = detectCI
+
+	resp := execute(t, s, nil, false)
+	if !resp.Success || len(f.createBodies) != 1 {
+		t.Fatalf("the flag did not create the release: %+v creates=%d", resp, len(f.createBodies))
+	}
+}
+
+func TestCI_Creates(t *testing.T) {
+	for _, env := range []string{"CI", "GITHUB_ACTIONS"} {
+		t.Run(env, func(t *testing.T) {
+			onWorkstation(t)
+			t.Setenv(env, "true")
+			t.Setenv("GITHUB_TOKEN", testToken)
+			f, srv := newFakeGitHub(t)
+			s := newTestStep(srv, t.TempDir())
+			s.inCI = detectCI
+
+			resp := execute(t, s, nil, false)
+			if !resp.Success || len(f.createBodies) != 1 {
+				t.Fatalf("%s=true did not create the release: %+v", env, resp)
+			}
+		})
+	}
+}
+
+func TestCI_ExistingReleaseLeftUnchanged(t *testing.T) {
+	onWorkstation(t)
+	t.Setenv("GITHUB_ACTIONS", "true")
+	t.Setenv("GITHUB_TOKEN", testToken)
+	f, srv := newFakeGitHub(t)
+	f.existing = []map[string]any{ciRelease(false)}
+	s := newTestStep(srv, t.TempDir())
+	s.inCI = detectCI
+
+	resp := execute(t, s, nil, false)
+	if !resp.Success || len(f.createBodies) != 0 || f.patches != 0 || resp.Outputs["existing"] != true {
+		t.Fatalf("existing release in CI: %+v creates=%d patches=%d", resp, len(f.createBodies), f.patches)
 	}
 }

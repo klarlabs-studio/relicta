@@ -6,6 +6,14 @@
 // assets. It runs in-process, so nothing is downloaded and no plugin binary is
 // started.
 //
+// By default the step creates a release only in CI (CI=true or
+// GITHUB_ACTIONS=true). On a person's computer it creates nothing, says why in
+// one line, and the publish goes on: in the projects that use relicta, CI
+// publishes the release when the tag arrives, and the external plugin never
+// ran on a workstation either (the trust gate refused it on macOS). `local:
+// true` on the github entry, or `relicta --github-release` (which sets
+// RELICTA_GITHUB_RELEASE_LOCAL), creates it from the computer as well.
+//
 // When a release for the tag already exists, a draft included (CI often
 // creates it from the pushed tag), the step does not fail and does not touch
 // that release's name, notes or settings. It uploads only the configured
@@ -47,6 +55,23 @@ import (
 // Name is the plugin name the built-in step answers to.
 const Name = "github"
 
+// EnvLocal, set to true, lets the step create the release outside CI. The
+// --github-release flag sets it.
+const EnvLocal = "RELICTA_GITHUB_RELEASE_LOCAL"
+
+// skipMessage is what the step says on a computer where it creates nothing.
+const skipMessage = "GitHub release not created here: CI publishes the release; set local: true on the github entry, or pass --github-release, to create it from here"
+
+// detectCI reports whether relicta runs in CI.
+func detectCI() bool {
+	for _, k := range []string{"CI", "GITHUB_ACTIONS"} {
+		if v, err := strconv.ParseBool(os.Getenv(k)); err == nil && v {
+			return true
+		}
+	}
+	return false
+}
+
 // DefaultTimeout bounds one run of the step when the plugin entry sets no
 // timeout. Uploading release archives takes minutes, and a cut-off upload
 // leaves a release with some of its assets.
@@ -65,6 +90,7 @@ type Step struct {
 	uploadBase string
 	httpClient *http.Client
 	workDir    string // "" means the process working directory
+	inCI       func() bool
 }
 
 // New returns the step configured for github.com.
@@ -73,6 +99,7 @@ func New() *Step {
 		apiBase:    defaultAPIBase,
 		uploadBase: defaultUploadBase,
 		httpClient: &http.Client{Timeout: 10 * time.Minute},
+		inCI:       detectCI,
 	}
 }
 
@@ -86,6 +113,7 @@ type config struct {
 	GenerateReleaseNotes bool
 	Assets               []string
 	DiscussionCategory   string
+	Local                bool // create the release outside CI too
 }
 
 // DefaultRunTimeout is the timeout the plugin manager uses when the plugin
@@ -103,9 +131,19 @@ func (s *Step) GetInfo() plugin.Info {
 	}
 }
 
-// Validate requires a token from the config, GITHUB_TOKEN or GH_TOKEN.
+// creates reports whether the step creates a release in this environment.
+func (s *Step) creates(cfg config) bool {
+	return cfg.Local || s.inCI()
+}
+
+// Validate requires a token from the config, GITHUB_TOKEN or GH_TOKEN, where
+// the step will create a release.
 func (s *Step) Validate(_ context.Context, raw map[string]any) (*plugin.ValidateResponse, error) {
-	if parseConfig(raw).token == "" {
+	cfg := parseConfig(raw)
+	if !s.creates(cfg) {
+		return &plugin.ValidateResponse{Valid: true}, nil
+	}
+	if cfg.token == "" {
 		return &plugin.ValidateResponse{
 			Valid:  false,
 			Errors: []plugin.ValidationError{{Field: "token", Message: errNoToken}},
@@ -120,7 +158,15 @@ const errNoToken = "GitHub token is required (set GITHUB_TOKEN or GH_TOKEN, or c
 func (s *Step) Execute(ctx context.Context, req plugin.ExecuteRequest) (*plugin.ExecuteResponse, error) {
 	switch req.Hook {
 	case plugin.HookPostPublish:
-		return s.createRelease(ctx, parseConfig(req.Config), req.Context, req.DryRun), nil
+		cfg := parseConfig(req.Config)
+		if !s.creates(cfg) {
+			return &plugin.ExecuteResponse{
+				Success: true,
+				Message: skipMessage,
+				Outputs: map[string]any{"skipped": true, "tag_name": req.Context.TagName},
+			}, nil
+		}
+		return s.createRelease(ctx, cfg, req.Context, req.DryRun), nil
 	case plugin.HookOnSuccess:
 		return &plugin.ExecuteResponse{Success: true, Message: "Release successful"}, nil
 	case plugin.HookOnError:
@@ -515,6 +561,10 @@ func parseConfig(raw map[string]any) config {
 		GenerateReleaseNotes: boolean(raw, "generate_release_notes"),
 		Assets:               strSlice(raw, "assets"),
 		DiscussionCategory:   str(raw, "discussion_category"),
+		Local:                boolean(raw, "local"),
+	}
+	if v, err := strconv.ParseBool(os.Getenv(EnvLocal)); err == nil && v {
+		cfg.Local = true
 	}
 	if cfg.token == "" {
 		cfg.token = os.Getenv("GITHUB_TOKEN")
