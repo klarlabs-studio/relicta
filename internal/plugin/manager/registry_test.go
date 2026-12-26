@@ -6,44 +6,74 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
 
-func TestRegistryService_LoadConfig_Defaults(t *testing.T) {
+func TestRegistryService_NoRegistryUnlessTheOperatorAddsOne(t *testing.T) {
 	service := NewRegistryService(t.TempDir(), t.TempDir())
 
-	registries := service.ListRegistries()
-	if len(registries) == 0 {
-		t.Fatal("expected default registries to be present")
+	if got := service.ListRegistries(); len(got) != 0 {
+		t.Fatalf("expected no registry by default, got %+v", got)
 	}
-
-	found := false
-	for _, reg := range registries {
-		if reg.Name == OfficialRegistryName {
-			found = true
-		}
+	reg, err := service.Fetch(context.Background(), true)
+	if err != nil {
+		t.Fatalf("Fetch with no registry: %v", err)
 	}
-	if !found {
-		t.Fatalf("expected %s registry to be present", OfficialRegistryName)
+	if len(reg.Plugins) != 0 {
+		t.Fatalf("expected no plugins without a registry, got %d", len(reg.Plugins))
 	}
 }
 
-func TestRegistryService_EnsureOfficialRegistry(t *testing.T) {
+// The registry URLs relicta used to add by itself are dropped from a saved
+// configuration, and the file is rewritten without them. The operator's own
+// registries stay.
+func TestRegistryService_DropsTheOldBuiltInRegistries(t *testing.T) {
 	configDir := t.TempDir()
-	cacheDir := t.TempDir()
-
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: "custom", URL: "https://example.com/registry.yaml", Priority: 1, Enabled: true},
+		{Name: "official", URL: "https://raw.githubusercontent.com/relicta-tech/relicta/main/plugins/registry.yaml", Priority: 1000, Enabled: true},
+		{Name: "old", URL: "https://raw.githubusercontent.com/felixgeelhaar/relicta/main/plugins/registry.yaml", Priority: 900, Enabled: true},
+		{Name: "older", URL: "https://raw.githubusercontent.com/felixgeelhaar/release-pilot/main/plugins/registry.yaml", Priority: 800, Enabled: true},
+		{Name: "company", URL: "https://plugins.example.com/registry.yaml", Priority: 100, Enabled: true},
 	})
 
-	service := NewRegistryService(configDir, cacheDir)
-	registries := service.ListRegistries()
-	if len(registries) < 2 {
-		t.Fatalf("expected official registry to be injected, got %d", len(registries))
+	service := NewRegistryService(configDir, t.TempDir())
+	got := service.ListRegistries()
+	if len(got) != 1 || got[0].Name != "company" {
+		t.Fatalf("registries after load = %+v, want only company", got)
 	}
-	if registries[0].Name != OfficialRegistryName {
-		t.Fatalf("expected official registry first, got %s", registries[0].Name)
+
+	data, err := os.ReadFile(filepath.Join(configDir, RegistryConfigFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, old := range []string{"relicta-tech/relicta", "felixgeelhaar/relicta", "felixgeelhaar/release-pilot"} {
+		if strings.Contains(string(data), old) {
+			t.Errorf("saved config still names %s:\n%s", old, data)
+		}
+	}
+	if !strings.Contains(string(data), "plugins.example.com") {
+		t.Errorf("saved config lost the operator's registry:\n%s", data)
+	}
+}
+
+func TestRegistryService_NothingToDropLeavesTheFileAlone(t *testing.T) {
+	configDir := t.TempDir()
+	writeRegistryConfig(t, configDir, []RegistryEntry{
+		{Name: "company", URL: "https://plugins.example.com/registry.yaml", Priority: 100, Enabled: true},
+	})
+	path := filepath.Join(configDir, RegistryConfigFile)
+	before, _ := os.Stat(path)
+	old := before.ModTime().Add(-time.Hour)
+	if err := os.Chtimes(path, old, old); err != nil {
+		t.Fatal(err)
+	}
+
+	_ = NewRegistryService(configDir, t.TempDir())
+	after, _ := os.Stat(path)
+	if !after.ModTime().Equal(old) {
+		t.Errorf("config rewritten although nothing was dropped")
 	}
 }
 
@@ -52,7 +82,7 @@ func TestRegistryService_AddRemoveEnable(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 	})
 
 	service := NewRegistryService(configDir, cacheDir)
@@ -66,11 +96,11 @@ func TestRegistryService_AddRemoveEnable(t *testing.T) {
 		t.Fatalf("RemoveRegistry error: %v", err)
 	}
 
-	if err := service.AddRegistry(OfficialRegistryName, "https://example.com", 1); err == nil {
-		t.Fatal("expected AddRegistry to reject official name")
+	if err := service.AddRegistry("disabled-example", "https://example.com", 1); err == nil {
+		t.Fatal("expected AddRegistry to reject a name that exists")
 	}
-	if err := service.RemoveRegistry(OfficialRegistryName); err == nil {
-		t.Fatal("expected RemoveRegistry to reject official registry removal")
+	if err := service.RemoveRegistry("disabled-example"); err != nil {
+		t.Fatalf("RemoveRegistry of any configured registry: %v", err)
 	}
 	if err := service.EnableRegistry("missing", true); err == nil {
 		t.Fatal("expected EnableRegistry to fail for missing registry")
@@ -82,7 +112,7 @@ func TestRegistryService_Fetch_UsesCache(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 1, Enabled: true},
 	})
 
@@ -119,7 +149,7 @@ updated_at: "` + time.Now().Format(time.RFC3339Nano) + `"`))
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "remote", URL: server.URL, Priority: 1, Enabled: true},
 	})
 
@@ -238,7 +268,7 @@ func TestRegistryService_Fetch_RemoteErrorNoCache(t *testing.T) {
 	configDir := t.TempDir()
 	cacheDir := t.TempDir()
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "remote", URL: server.URL, Priority: 1, Enabled: true},
 	})
 
@@ -249,5 +279,25 @@ func TestRegistryService_Fetch_RemoteErrorNoCache(t *testing.T) {
 	}
 	if len(registry.Plugins) != 0 {
 		t.Fatalf("expected empty registry on fetch failure, got %d plugins", len(registry.Plugins))
+	}
+}
+
+func TestManager_InstallWithoutRegistrySaysHowToAddOne(t *testing.T) {
+	pluginDir := t.TempDir()
+	mgr := &Manager{
+		registry:     NewRegistryService(t.TempDir(), t.TempDir()),
+		installer:    NewInstaller(pluginDir),
+		pluginDir:    pluginDir,
+		manifestPath: filepath.Join(pluginDir, ManifestFile),
+	}
+
+	err := mgr.Install(context.Background(), "slack")
+	if err == nil || !strings.Contains(err.Error(), "relicta plugin registry add") {
+		t.Fatalf("Install without a registry: %v", err)
+	}
+
+	err = mgr.Install(context.Background(), "github")
+	if err == nil || !strings.Contains(err.Error(), "built in") {
+		t.Fatalf("Install github without a registry should say the step is built in: %v", err)
 	}
 }

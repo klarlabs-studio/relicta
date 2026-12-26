@@ -14,10 +14,6 @@ import (
 )
 
 const (
-	// OfficialRegistryName is the name of the official registry
-	OfficialRegistryName = "official"
-	// OfficialRegistryURL is the default location of the official plugin registry
-	OfficialRegistryURL = "https://raw.githubusercontent.com/relicta-tech/relicta/main/plugins/registry.yaml"
 	// RegistryCacheFile is the name of the cached registry file
 	RegistryCacheFile = "registry.yaml"
 	// RegistryConfigFile is the name of the registry configuration file
@@ -25,6 +21,16 @@ const (
 	// RegistryCacheDuration is how long to cache the registry
 	RegistryCacheDuration = 24 * time.Hour
 )
+
+// retiredRegistryURLs are the registries earlier relicta versions added by
+// themselves. relicta no longer has a registry of its own: an operator adds
+// the registries they trust. These addresses are dropped from a saved
+// configuration, because their owners may change.
+var retiredRegistryURLs = map[string]bool{
+	"https://raw.githubusercontent.com/relicta-tech/relicta/main/plugins/registry.yaml":        true,
+	"https://raw.githubusercontent.com/felixgeelhaar/relicta/main/plugins/registry.yaml":       true,
+	"https://raw.githubusercontent.com/felixgeelhaar/release-pilot/main/plugins/registry.yaml": true,
+}
 
 // RegistryService manages plugin registries.
 type RegistryService struct {
@@ -55,7 +61,6 @@ func (r *RegistryService) loadConfig() {
 	configPath := filepath.Join(r.configDir, RegistryConfigFile)
 	data, err := os.ReadFile(configPath) // #nosec G304 -- path from app config dir
 	if err != nil {
-		// Create default config with official registry
 		r.config = r.defaultConfig()
 		return
 	}
@@ -68,42 +73,34 @@ func (r *RegistryService) loadConfig() {
 
 	r.config = &config
 
-	// Ensure official registry is always present
-	r.ensureOfficialRegistry()
-}
-
-// defaultConfig returns the default registry configuration.
-func (r *RegistryService) defaultConfig() *RegistryConfig {
-	return &RegistryConfig{
-		Version: "1.0",
-		Registries: []RegistryEntry{
-			{
-				Name:     OfficialRegistryName,
-				URL:      OfficialRegistryURL,
-				Priority: 1000, // Highest priority
-				Enabled:  true,
-			},
-		},
-	}
-}
-
-// ensureOfficialRegistry ensures the official registry is always in the config.
-func (r *RegistryService) ensureOfficialRegistry() {
-	for _, reg := range r.config.Registries {
-		if reg.Name == OfficialRegistryName {
-			return
+	if r.dropRetiredRegistries() {
+		if err := r.saveConfig(); err != nil {
+			fmt.Fprintf(os.Stderr, "Warning: could not save the registry configuration without the old built-in registry: %v\n", err)
 		}
 	}
+}
 
-	// Add official registry at the beginning
-	r.config.Registries = append([]RegistryEntry{
-		{
-			Name:     OfficialRegistryName,
-			URL:      OfficialRegistryURL,
-			Priority: 1000,
-			Enabled:  true,
-		},
-	}, r.config.Registries...)
+// defaultConfig has no registry: plugins are installed only from
+// registries the operator adds.
+func (r *RegistryService) defaultConfig() *RegistryConfig {
+	return &RegistryConfig{Version: "1.0"}
+}
+
+// dropRetiredRegistries removes the registries earlier versions added by
+// themselves, and reports whether it removed any.
+func (r *RegistryService) dropRetiredRegistries() bool {
+	kept := r.config.Registries[:0]
+	dropped := false
+	for _, reg := range r.config.Registries {
+		if retiredRegistryURLs[reg.URL] {
+			fmt.Fprintf(os.Stderr, "Notice: removed plugin registry %q (%s); relicta no longer has a registry of its own. Add the registries you trust with 'relicta plugin registry add'.\n", reg.Name, reg.URL)
+			dropped = true
+			continue
+		}
+		kept = append(kept, reg)
+	}
+	r.config.Registries = kept
+	return dropped
 }
 
 // saveConfig saves the registry configuration to disk.
@@ -138,6 +135,25 @@ func (r *RegistryService) ListRegistries() []RegistryEntry {
 	return registries
 }
 
+// hasEnabledRegistry reports whether any registry is configured and enabled.
+func (r *RegistryService) hasEnabledRegistry() bool {
+	for _, reg := range r.config.Registries {
+		if reg.Enabled {
+			return true
+		}
+	}
+	return false
+}
+
+// noRegistryError explains why a plugin cannot be installed when the
+// operator has not added a registry.
+func noRegistryError(name string) error {
+	if name == "github" {
+		return fmt.Errorf("plugin %q needs no install: the GitHub release step is built in, and the github entry in .relicta.yaml runs it", name)
+	}
+	return fmt.Errorf("cannot install plugin %q: no plugin registry is configured, and relicta has none of its own; add one you trust with 'relicta plugin registry add <name> <url>'", name)
+}
+
 // AddRegistry adds a new registry.
 func (r *RegistryService) AddRegistry(name, url string, priority int) error {
 	// Check if name already exists
@@ -145,11 +161,6 @@ func (r *RegistryService) AddRegistry(name, url string, priority int) error {
 		if reg.Name == name {
 			return fmt.Errorf("registry %q already exists", name)
 		}
-	}
-
-	// Prevent overriding official registry
-	if name == OfficialRegistryName {
-		return fmt.Errorf("cannot add registry with reserved name %q", OfficialRegistryName)
 	}
 
 	r.config.Registries = append(r.config.Registries, RegistryEntry{
@@ -164,10 +175,6 @@ func (r *RegistryService) AddRegistry(name, url string, priority int) error {
 
 // RemoveRegistry removes a registry by name.
 func (r *RegistryService) RemoveRegistry(name string) error {
-	if name == OfficialRegistryName {
-		return fmt.Errorf("cannot remove the official registry")
-	}
-
 	for i, reg := range r.config.Registries {
 		if reg.Name == name {
 			r.config.Registries = append(r.config.Registries[:i], r.config.Registries[i+1:]...)
