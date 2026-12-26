@@ -3,6 +3,8 @@ package main
 
 import (
 	"os"
+	"runtime/debug"
+	"strings"
 
 	"github.com/relicta-tech/relicta/v4/internal/cli"
 )
@@ -17,11 +19,27 @@ var (
 )
 
 func main() {
-	cli.SetVersionInfo(ver, commit, date)
+	info, ok := debug.ReadBuildInfo()
+	cli.SetVersionInfo(resolveVersion(ver, info, ok), commit, date)
 	if err := cli.Execute(); err != nil {
 		// cobra runs with SilenceErrors; surface the error ourselves so a
 		// non-zero exit is never silent.
 		cli.ReportError(err)
 		os.Exit(1)
 	}
+}
+
+// resolveVersion returns the version the release build linked in. A binary
+// from `go install …@v4.5.0` has no ldflags, so it would report "dev"; Go
+// records the module version it built in the binary, and that is used
+// instead. A build from a checkout records "(devel)" and stays "dev".
+func resolveVersion(linked string, info *debug.BuildInfo, ok bool) string {
+	if linked != "dev" || !ok || info == nil {
+		return linked
+	}
+	v := info.Main.Version
+	if v == "" || v == "(devel)" {
+		return linked
+	}
+	return strings.TrimPrefix(v, "v")
 }
