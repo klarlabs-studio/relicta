@@ -48,7 +48,7 @@ changelog:
     link_commits: false
     link_issues: false
     product_name: ""
-    repository_url: https://github.com/relicta-tech/relicta
+    repository_url: https://github.com/klarlabs-studio/relicta
     template: ""
 output:
     color: true

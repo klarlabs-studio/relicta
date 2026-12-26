@@ -642,7 +642,7 @@ relicta config validate
 1. Manually select correct type in step 3
 2. Choose appropriate template in step 4
 3. Detection is a suggestion - override as needed
-4. File issue if consistently wrong: https://github.com/relicta-tech/relicta/issues
+4. File issue if consistently wrong: https://github.com/klarlabs-studio/relicta/issues
 
 ### Configuration Not Created
 
@@ -937,9 +937,9 @@ plugins:
 - **Template Files:** `internal/cli/templates/data/`
 
 ### Support
-- **GitHub Issues:** https://github.com/relicta-tech/relicta/issues
-- **Discussions:** https://github.com/relicta-tech/relicta/discussions
-- **Documentation:** https://github.com/relicta-tech/relicta
+- **GitHub Issues:** https://github.com/klarlabs-studio/relicta/issues
+- **Discussions:** https://github.com/klarlabs-studio/relicta/discussions
+- **Documentation:** https://github.com/klarlabs-studio/relicta
 
 ---
 

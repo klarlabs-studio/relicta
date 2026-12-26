@@ -263,7 +263,7 @@ func (g *SBOMGenerator) createCycloneDXBOM(deps []Dependency) *CycloneDXBOM {
 			Timestamp: time.Now().UTC().Format(time.RFC3339),
 			Tools: []CycloneDXTool{
 				{
-					Vendor:  "relicta-tech",
+					Vendor:  "klarlabs-studio",
 					Name:    "relicta",
 					Version: g.Version,
 				},

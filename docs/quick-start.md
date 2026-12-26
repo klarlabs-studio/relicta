@@ -12,14 +12,15 @@ Get from zero to your first release in under 5 minutes.
 Choose your preferred method:
 
 ```bash
-# Homebrew (macOS/Linux)
-brew install relicta-tech/tap/relicta
+# Homebrew (macOS/Linux); trust the tap once per machine
+brew trust klarlabs-studio/tap
+brew install --cask klarlabs-studio/tap/relicta
 
 # Go install
 go install github.com/relicta-tech/relicta/v4/cmd/relicta@latest
 
 # Direct download (see README for all platforms)
-curl -L https://github.com/relicta-tech/relicta/releases/latest/download/relicta_$(uname -s)_$(uname -m).tar.gz | tar xz
+curl -L https://github.com/klarlabs-studio/relicta/releases/latest/download/relicta_$(uname -s)_$(uname -m).tar.gz | tar xz
 sudo mv relicta_*/relicta /usr/local/bin/
 ```
 

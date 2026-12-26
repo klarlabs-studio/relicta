@@ -8,9 +8,9 @@
   <p><strong>Cryptographically-attested release governance for AI-native engineering. EU AI Act Annex IV ready.</strong></p>
 
   <p>
-    <a href="https://github.com/relicta-tech/relicta/actions/workflows/ci.yaml"><img src="https://github.com/relicta-tech/relicta/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
-    <a href="https://github.com/relicta-tech/relicta/actions/workflows/codeql.yaml"><img src="brand/nox-badge.svg" alt="nox"></a>
-    <a href="https://github.com/relicta-tech/relicta/actions/workflows/ci.yaml"><img src="https://img.shields.io/badge/coverctl-80.7%25-brightgreen" alt="coverctl"></a>
+    <a href="https://github.com/klarlabs-studio/relicta/actions/workflows/ci.yaml"><img src="https://github.com/klarlabs-studio/relicta/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
+    <a href="https://github.com/klarlabs-studio/relicta/actions/workflows/codeql.yaml"><img src="brand/nox-badge.svg" alt="nox"></a>
+    <a href="https://github.com/klarlabs-studio/relicta/actions/workflows/ci.yaml"><img src="https://img.shields.io/badge/coverctl-80.7%25-brightgreen" alt="coverctl"></a>
     <a href="https://goreportcard.com/report/github.com/relicta-tech/relicta"><img src="https://goreportcard.com/badge/github.com/relicta-tech/relicta" alt="Go Report Card"></a>
     <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
   </p>
@@ -108,8 +108,14 @@ See the [CGP Guide](docs/governance.md) for policy DSL, risk scoring, and approv
 ### Homebrew (Recommended)
 
 ```bash
-brew install relicta-tech/tap/relicta
+brew trust klarlabs-studio/tap        # first time only
+brew install --cask klarlabs-studio/tap/relicta
 ```
+
+Homebrew refuses to load a cask from a third-party tap it has not been told to
+trust, so the first install from this tap needs `brew trust klarlabs-studio/tap`
+once per machine. Releases up to v4.3.1 were a formula in `relicta-tech/tap`; if
+you installed from there, run `brew uninstall relicta` first.
 
 ### Download Binary
 
@@ -117,19 +123,19 @@ Download the latest release for your platform:
 
 ```bash
 # macOS (Apple Silicon)
-curl -L https://github.com/relicta-tech/relicta/releases/latest/download/relicta_darwin_arm64.tar.gz | tar xz
+curl -L https://github.com/klarlabs-studio/relicta/releases/latest/download/relicta_darwin_arm64.tar.gz | tar xz
 sudo mv relicta /usr/local/bin/
 
 # macOS (Intel)
-curl -L https://github.com/relicta-tech/relicta/releases/latest/download/relicta_darwin_amd64.tar.gz | tar xz
+curl -L https://github.com/klarlabs-studio/relicta/releases/latest/download/relicta_darwin_amd64.tar.gz | tar xz
 sudo mv relicta /usr/local/bin/
 
 # Linux (x86_64)
-curl -L https://github.com/relicta-tech/relicta/releases/latest/download/relicta_linux_amd64.tar.gz | tar xz
+curl -L https://github.com/klarlabs-studio/relicta/releases/latest/download/relicta_linux_amd64.tar.gz | tar xz
 sudo mv relicta /usr/local/bin/
 
 # Linux (ARM64)
-curl -L https://github.com/relicta-tech/relicta/releases/latest/download/relicta_linux_arm64.tar.gz | tar xz
+curl -L https://github.com/klarlabs-studio/relicta/releases/latest/download/relicta_linux_arm64.tar.gz | tar xz
 sudo mv relicta /usr/local/bin/
 ```
 
@@ -142,7 +148,7 @@ go install github.com/relicta-tech/relicta/v4/cmd/relicta@latest
 ### From Source
 
 ```bash
-git clone https://github.com/relicta-tech/relicta.git
+git clone https://github.com/klarlabs-studio/relicta.git
 cd relicta
 make build
 sudo mv bin/relicta /usr/local/bin/
@@ -569,7 +575,7 @@ Relicta is built with Domain-Driven Design principles:
 ├── pkg/
 │   ├── cgp/                      # CGP public SDK
 │   └── plugin/                   # Plugin interface
-└── plugins/                      # Official plugins
+└── plugins/                      # Plugin registry (github only)
 ```
 
 ## Development

@@ -832,9 +832,9 @@ ai:
 
 ### Support
 
-- **Relicta Issues:** https://github.com/relicta-tech/relicta/issues
-- **Documentation:** https://github.com/relicta-tech/relicta
-- **Discussions:** https://github.com/relicta-tech/relicta/discussions
+- **Relicta Issues:** https://github.com/klarlabs-studio/relicta/issues
+- **Documentation:** https://github.com/klarlabs-studio/relicta
+- **Discussions:** https://github.com/klarlabs-studio/relicta/discussions
 
 ---
 

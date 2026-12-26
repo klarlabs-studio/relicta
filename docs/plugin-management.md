@@ -61,7 +61,7 @@ relicta plugin info github
 
 ### 1. Plugin Registry
 
-**Central registry of official plugins:**
+**The plugin registry:**
 
 ```yaml
 # registry.yaml (hosted at github.com/relicta-tech/relicta-plugins)

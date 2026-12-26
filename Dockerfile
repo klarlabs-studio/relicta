@@ -26,7 +26,7 @@ LABEL org.opencontainers.image.title="Relicta"
 LABEL org.opencontainers.image.description="AI-powered release management CLI"
 LABEL org.opencontainers.image.vendor="Relicta Team"
 LABEL org.opencontainers.image.authors="Relicta Team"
-LABEL org.opencontainers.image.source="https://github.com/relicta-tech/relicta"
+LABEL org.opencontainers.image.source="https://github.com/klarlabs-studio/relicta"
 
 # Take the image's packages to the branch's current fixes (the published
 # image can lag the repository), then install git (required for relicta to
