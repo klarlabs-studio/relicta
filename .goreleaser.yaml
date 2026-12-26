@@ -67,23 +67,34 @@ release:
   prerelease: auto
   mode: keep-existing
 
-# Homebrew formula
-brews:
+# Homebrew cask in the klarlabs-studio tap, next to the other klarlabs tools.
+# GoReleaser deprecated `brews` (formulas) in favour of casks, and the tap keeps
+# its GoReleaser-built tools under Casks/. Releases up to v4.3.1 went to the
+# Formula in relicta-tech/homebrew-tap; that tap's tap_migrations.json points
+# `relicta` here, so `brew upgrade` moves existing installs over.
+homebrew_casks:
   - name: relicta
     ids:
       - default
+    binaries:
+      - relicta
     repository:
-      owner: relicta-tech
+      owner: klarlabs-studio
       name: homebrew-tap
+      # The release job's own GITHUB_TOKEN cannot write to another repository;
+      # HOMEBREW_TAP_TOKEN is the klarlabs-studio organization secret.
       token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
-    directory: Formula
-    homepage: "https://github.com/relicta-tech/relicta"
+    homepage: "https://github.com/klarlabs-studio/relicta"
     description: "AI-powered release governance for modern software teams"
     license: "MIT"
-    install: |
-      bin.install "relicta"
-    test: |
-      system "#{bin}/relicta", "version"
+    # The darwin binary is not Developer ID signed or notarized, so Gatekeeper
+    # would refuse it with the quarantine attribute Homebrew sets.
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/relicta"]
+          end
     skip_upload: auto
 
 # SBOM generation
@@ -104,9 +115,10 @@ upx:
 # Sign checksums with the cosign v3 bundle format (single .sigstore.json
 # bundle replaces the .pem/.sig pair; v3 sign-blob errors without --bundle).
 # Verify with (the identity must be the release workflow on a version tag;
-# a looser pattern also accepts signatures made from any branch):
+# a looser pattern also accepts signatures made from any branch; releases up
+# to v4.3.1 were signed as relicta-tech/relicta, before the repository moved):
 #   cosign verify-blob --bundle checksums.txt.sigstore.json \
-#   --certificate-identity-regexp '^https://github.com/relicta-tech/relicta/\.github/workflows/release\.yaml@refs/tags/v' \
+#   --certificate-identity-regexp '^https://github.com/klarlabs-studio/relicta/\.github/workflows/release\.yaml@refs/tags/v' \
 #   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
 #   checksums.txt
 signs:

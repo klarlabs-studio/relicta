@@ -114,8 +114,8 @@ jobs:
             echo "::error title=Homebrew tap token missing::HOMEBREW_TAP_TOKEN is not set; nothing was published."
             exit 1
           fi
-          if ! gh api repos/relicta-tech/homebrew-tap --silent; then
-            echo "::error title=Homebrew tap token rejected::HOMEBREW_TAP_TOKEN cannot read relicta-tech/homebrew-tap (expired, revoked or without access). Renew it; nothing was published."
+          if ! gh api repos/klarlabs-studio/homebrew-tap --silent; then
+            echo "::error title=Homebrew tap token rejected::HOMEBREW_TAP_TOKEN cannot read klarlabs-studio/homebrew-tap (expired, revoked, without access, or a repository secret of the same name hides the organization secret). Nothing was published."
             exit 1
           fi
 
@@ -146,7 +146,7 @@ jobs:
       - name: Say what a failed release left behind
         if: ${{ failure() && steps.goreleaser.outcome == 'failure' }}
         run: |
-          msg="GoReleaser failed. The GitHub release ${GITHUB_REF_NAME} may already be published with its assets while the Homebrew formula was not updated. Check the release page and relicta-tech/homebrew-tap before announcing it."
+          msg="GoReleaser failed. The GitHub release ${GITHUB_REF_NAME} may already be published with its assets while the Homebrew cask was not updated. Check the release page and klarlabs-studio/homebrew-tap before announcing it."
           echo "::error title=Release incomplete::${msg}"
           {
             echo "## Release incomplete"
