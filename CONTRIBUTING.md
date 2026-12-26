@@ -191,7 +191,7 @@ leading to incorrect version bumps.
 │   ├── errors/           # Error types
 │   └── ui/               # Terminal UI components
 ├── pkg/plugin/           # Public plugin interface
-├── plugins/              # Official plugins
+├── plugins/              # Plugin registry (github only)
 ├── templates/            # Template files
 └── test/                 # Integration and E2E tests
 ```

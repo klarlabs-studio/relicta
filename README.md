@@ -575,7 +575,7 @@ Relicta is built with Domain-Driven Design principles:
 ├── pkg/
 │   ├── cgp/                      # CGP public SDK
 │   └── plugin/                   # Plugin interface
-└── plugins/                      # Official plugins
+└── plugins/                      # Plugin registry (github only)
 ```
 
 ## Development

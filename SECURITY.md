@@ -89,7 +89,7 @@ plugins:
 
 - Only enable plugins you need
 - Review plugin permissions before enabling
-- Use official plugins from trusted sources
+- Install plugins only from a registry you trust; the registry lists only the github plugin
 - Monitor plugin network activity if concerned
 
 ## Vulnerability Disclosure Timeline
