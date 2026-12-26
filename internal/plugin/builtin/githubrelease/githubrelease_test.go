@@ -25,6 +25,14 @@ type fakeGitHub struct {
 	createStatus int
 	uploadStatus map[string]int // asset name -> status; default 201
 
+	// existing are the releases GET /releases lists (drafts included).
+	existing []map[string]any
+	// raceOnCreate makes the create answer 422 already_exists and then lists
+	// raceRelease, as when CI creates the release at the same moment.
+	raceOnCreate bool
+	raceRelease  map[string]any
+	patches      int
+
 	createBodies []map[string]any
 	uploads      map[string][]byte
 	authHeaders  []string
@@ -46,6 +54,22 @@ func (f *fakeGitHub) serve(w http.ResponseWriter, r *http.Request) {
 	f.paths = append(f.paths, r.Method+" "+r.URL.Path)
 
 	switch {
+	case r.Method == http.MethodGet && r.URL.Path == "/api/repos/acme/widget/releases":
+		if r.URL.Query().Get("per_page") != "100" {
+			f.t.Errorf("release list without per_page=100: %s", r.URL.RawQuery)
+		}
+		_ = json.NewEncoder(w).Encode(f.existing)
+	case r.Method == http.MethodPatch || r.Method == http.MethodPut || r.Method == http.MethodDelete:
+		f.patches++
+		f.t.Errorf("changed an existing release: %s %s", r.Method, r.URL.Path)
+		w.WriteHeader(http.StatusMethodNotAllowed)
+	case r.Method == http.MethodPost && r.URL.Path == "/api/repos/acme/widget/releases" && f.raceOnCreate:
+		var body map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		f.createBodies = append(f.createBodies, body)
+		f.existing = append(f.existing, f.raceRelease)
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		_, _ = io.WriteString(w, `{"message":"Validation Failed","errors":[{"resource":"Release","code":"already_exists","field":"tag_name"}]}`)
 	case r.Method == http.MethodPost && r.URL.Path == "/api/repos/acme/widget/releases":
 		var body map[string]any
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -59,7 +83,8 @@ func (f *fakeGitHub) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		w.WriteHeader(http.StatusCreated)
 		_, _ = io.WriteString(w, `{"id":42,"html_url":"https://github.com/acme/widget/releases/tag/v1.2.3","upload_url":"https://evil.example/should-not-be-used{?name,label}"}`)
-	case r.Method == http.MethodPost && r.URL.Path == "/uploads/repos/acme/widget/releases/42/assets":
+		f.existing = append(f.existing, map[string]any{"id": 42, "tag_name": body["tag_name"], "html_url": "https://github.com/acme/widget/releases/tag/v1.2.3", "draft": body["draft"], "body": body["body"], "assets": []any{}})
+	case r.Method == http.MethodPost && (r.URL.Path == "/uploads/repos/acme/widget/releases/42/assets" || r.URL.Path == "/uploads/repos/acme/widget/releases/7/assets"):
 		name := r.URL.Query().Get("name")
 		data, _ := io.ReadAll(r.Body)
 		if st, ok := f.uploadStatus[name]; ok && st != http.StatusCreated {
@@ -93,6 +118,7 @@ func releaseCtx() plugin.ReleaseContext {
 		RepositoryName:  "widget",
 		ReleaseNotes:    "## Notes\n- a fix",
 		Changelog:       "changelog text",
+		CommitSHA:       "0123456789abcdef0123456789abcdef01234567",
 	}
 }
 
@@ -173,6 +199,7 @@ func TestCreatesReleaseWithTheSameFieldsAsThePlugin(t *testing.T) {
 		"prerelease":               true,
 		"generate_release_notes":   true,
 		"discussion_category_name": "Announcements",
+		"target_commitish":         "0123456789abcdef0123456789abcdef01234567",
 	}
 	for k, want := range checks {
 		if b[k] != want {
@@ -486,4 +513,124 @@ func TestOtherHooksSucceedWithoutCallingGitHub(t *testing.T) {
 	if len(f.paths) != 0 {
 		t.Errorf("GitHub called for on-success/on-error: %v", f.paths)
 	}
+}
+
+// ciRelease is a release CI made for the tag before relicta's step ran.
+func ciRelease(draft bool, assets ...string) map[string]any {
+	as := make([]any, 0, len(assets))
+	for _, a := range assets {
+		as = append(as, map[string]any{"name": a})
+	}
+	return map[string]any{
+		"id": 7, "tag_name": "v1.2.3", "draft": draft,
+		"html_url": "https://github.com/acme/widget/releases/tag/v1.2.3",
+		"body":     "notes written by CI", "assets": as,
+	}
+}
+
+// Order 1: CI already published the release. The step leaves it alone.
+func TestExistingRelease_LeftUnchanged(t *testing.T) {
+	t.Setenv("GITHUB_TOKEN", testToken)
+	f, srv := newFakeGitHub(t)
+	f.existing = []map[string]any{ciRelease(false)}
+	s := newTestStep(srv, t.TempDir())
+
+	resp := execute(t, s, map[string]any{"draft": false, "generate_release_notes": true}, false)
+	if !resp.Success {
+		t.Fatalf("step failed on an existing release: %s", resp.Error)
+	}
+	if len(f.createBodies) != 0 || f.patches != 0 {
+		t.Fatalf("existing release was recreated or changed: creates=%d patches=%d", len(f.createBodies), f.patches)
+	}
+	if !strings.Contains(resp.Message, "already exists") || !strings.Contains(resp.Message, "unchanged") {
+		t.Errorf("message does not say the release was left as it was: %q", resp.Message)
+	}
+	if resp.Outputs["existing"] != true || resp.Outputs["release_id"] != int64(7) {
+		t.Errorf("outputs = %v", resp.Outputs)
+	}
+	assertNoToken(t, resp)
+}
+
+// A draft made by CI counts as the release for the tag, so no second one appears.
+func TestExistingDraftRelease_IsFoundToo(t *testing.T) {
+	t.Setenv("GITHUB_TOKEN", testToken)
+	f, srv := newFakeGitHub(t)
+	f.existing = []map[string]any{{"id": 3, "tag_name": "v0.9.0", "draft": false}, ciRelease(true)}
+	s := newTestStep(srv, t.TempDir())
+
+	resp := execute(t, s, nil, false)
+	if !resp.Success || len(f.createBodies) != 0 {
+		t.Fatalf("draft release not found: success=%v creates=%d", resp.Success, len(f.createBodies))
+	}
+	if !strings.Contains(resp.Message, "draft") {
+		t.Errorf("message does not say the existing release is a draft: %q", resp.Message)
+	}
+}
+
+// Assets are added to an existing release only when configured, and a
+// file CI already uploaded under the same name is not replaced.
+func TestExistingRelease_UploadsOnlyConfiguredMissingAssets(t *testing.T) {
+	t.Setenv("GITHUB_TOKEN", testToken)
+	f, srv := newFakeGitHub(t)
+	f.existing = []map[string]any{ciRelease(false, "a.tar.gz")}
+	dir := t.TempDir()
+	writeFile(t, dir, "dist/a.tar.gz", "mine")
+	writeFile(t, dir, "dist/b.tar.gz", "B")
+	s := newTestStep(srv, dir)
+
+	resp := execute(t, s, map[string]any{"assets": []any{"dist/*.tar.gz"}}, false)
+	if !resp.Success {
+		t.Fatalf("step failed: %s", resp.Error)
+	}
+	if _, replaced := f.uploads["a.tar.gz"]; replaced {
+		t.Error("replaced an asset CI had uploaded")
+	}
+	if string(f.uploads["b.tar.gz"]) != "B" {
+		t.Errorf("missing asset not uploaded: %v", keys(f.uploads))
+	}
+	if !strings.Contains(resp.Message, "a.tar.gz") {
+		t.Errorf("message does not name the asset it left alone: %q", resp.Message)
+	}
+}
+
+// Order 2: relicta's step creates the release first, then a second run
+// (CI, or a retry of publish) finds it and changes nothing.
+func TestRelictaFirstThenSecondRunChangesNothing(t *testing.T) {
+	t.Setenv("GITHUB_TOKEN", testToken)
+	f, srv := newFakeGitHub(t)
+	s := newTestStep(srv, t.TempDir())
+
+	first := execute(t, s, nil, false)
+	if !first.Success || len(f.createBodies) != 1 || first.Outputs["existing"] == true {
+		t.Fatalf("first run did not create the release: %+v", first)
+	}
+	second := execute(t, s, nil, false)
+	if !second.Success {
+		t.Fatalf("second run failed: %s", second.Error)
+	}
+	if len(f.createBodies) != 1 || f.patches != 0 {
+		t.Fatalf("second run created or changed a release: creates=%d patches=%d", len(f.createBodies), f.patches)
+	}
+	if second.Outputs["existing"] != true {
+		t.Errorf("second run did not report the existing release: %v", second.Outputs)
+	}
+}
+
+// Both at once: the create loses with already_exists; the step treats the
+// winner as the existing release instead of failing.
+func TestCreateRaceAlreadyExistsIsNotAFailure(t *testing.T) {
+	t.Setenv("GITHUB_TOKEN", testToken)
+	f, srv := newFakeGitHub(t)
+	f.raceOnCreate = true
+	f.raceRelease = ciRelease(false)
+	s := newTestStep(srv, t.TempDir())
+
+	resp := execute(t, s, nil, false)
+	if !resp.Success {
+		t.Fatalf("lost race failed the step: %s", resp.Error)
+	}
+	if resp.Outputs["existing"] != true || f.patches != 0 {
+		t.Errorf("race winner not treated as existing: %v patches=%d", resp.Outputs, f.patches)
+	}
+	assertNoToken(t, resp)
 }

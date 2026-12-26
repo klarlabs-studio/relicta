@@ -6,7 +6,14 @@
 // assets. It runs in-process, so nothing is downloaded and no plugin binary is
 // started.
 //
-// Two things differ from the plugin on purpose:
+// When a release for the tag already exists, a draft included (CI often
+// creates it from the pushed tag), the step does not fail and does not touch
+// that release's name, notes or settings. It uploads only the configured
+// assets the release does not have yet, and never replaces one. Losing a race
+// to create the release (GitHub answers already_exists) is handled the same
+// way.
+//
+// Two more things differ from the plugin on purpose:
 //   - Every asset must exist below the working directory, and a pattern that
 //     matches nothing, a path that leads outside, or a failed upload fails the
 //     step. The plugin skipped such assets silently.
@@ -21,6 +28,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -167,9 +175,30 @@ func (s *Step) createRelease(ctx context.Context, cfg config, rc plugin.ReleaseC
 	if cfg.DiscussionCategory != "" {
 		payload["discussion_category_name"] = cfg.DiscussionCategory
 	}
+	// If GitHub has to create the tag, it puts it on this commit, not on the
+	// default branch's head.
+	if rc.CommitSHA != "" {
+		payload["target_commitish"] = rc.CommitSHA
+	}
+
+	existing, err := s.findRelease(ctx, cfg.token, owner, repo, rc.TagName)
+	if err != nil {
+		return failure("look for an existing GitHub release %s in %s/%s: %v", rc.TagName, owner, repo, err)
+	}
+	if existing != nil {
+		return s.useExisting(ctx, cfg.token, owner, repo, rc.TagName, existing, assets)
+	}
 
 	created, err := s.postRelease(ctx, cfg.token, owner, repo, payload)
 	if err != nil {
+		var apiErr *apiError
+		if errors.As(err, &apiErr) && apiErr.alreadyExists() {
+			// Someone else (CI) created it a moment ago.
+			existing, findErr := s.findRelease(ctx, cfg.token, owner, repo, rc.TagName)
+			if findErr == nil && existing != nil {
+				return s.useExisting(ctx, cfg.token, owner, repo, rc.TagName, existing, assets)
+			}
+		}
 		return failure("create GitHub release %s for %s/%s: %v", rc.TagName, owner, repo, err)
 	}
 
@@ -193,6 +222,80 @@ func (s *Step) createRelease(ctx context.Context, cfg config, rc plugin.ReleaseC
 		Outputs:   map[string]any{"release_id": created.ID, "release_url": created.HTMLURL, "tag_name": rc.TagName},
 		Artifacts: artifacts,
 	}
+}
+
+// existingRelease is a release GitHub already has for the tag.
+type existingRelease struct {
+	ID      int64  `json:"id"`
+	TagName string `json:"tag_name"`
+	HTMLURL string `json:"html_url"`
+	Draft   bool   `json:"draft"`
+	Assets  []struct {
+		Name string `json:"name"`
+	} `json:"assets"`
+}
+
+// findRelease looks for a release with this tag among the newest 100,
+// drafts included (GitHub's lookup by tag does not return drafts).
+func (s *Step) findRelease(ctx context.Context, token, owner, repo, tag string) (*existingRelease, error) {
+	u := s.apiBase + "repos/" + url.PathEscape(owner) + "/" + url.PathEscape(repo) + "/releases?per_page=100"
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	if err != nil {
+		return nil, err
+	}
+	var list []existingRelease
+	if err := s.do(req, token, http.StatusOK, &list); err != nil {
+		return nil, err
+	}
+	for i := range list {
+		if list[i].TagName == tag {
+			return &list[i], nil
+		}
+	}
+	return nil, nil
+}
+
+// useExisting leaves an existing release as it is and adds only the
+// configured assets it does not have yet.
+func (s *Step) useExisting(ctx context.Context, token, owner, repo, tag string, rel *existingRelease, assets []asset) *plugin.ExecuteResponse {
+	kind := "release"
+	if rel.Draft {
+		kind = "draft release"
+	}
+	have := make(map[string]bool, len(rel.Assets))
+	for _, a := range rel.Assets {
+		have[a.Name] = true
+	}
+	outputs := map[string]any{"release_id": rel.ID, "release_url": rel.HTMLURL, "tag_name": tag, "existing": true}
+
+	var uploaded, skipped []string
+	artifacts := make([]plugin.Artifact, 0, len(assets))
+	for _, a := range assets {
+		if have[a.name] {
+			skipped = append(skipped, a.name)
+			continue
+		}
+		art, err := s.upload(ctx, token, owner, repo, rel.ID, a)
+		if err != nil {
+			return &plugin.ExecuteResponse{
+				Success:   false,
+				Error:     fmt.Sprintf("GitHub %s %s already existed; uploading %s to it failed: %v", kind, rel.HTMLURL, a.rel, err),
+				Outputs:   outputs,
+				Artifacts: artifacts,
+			}
+		}
+		uploaded = append(uploaded, a.name)
+		artifacts = append(artifacts, art)
+	}
+
+	msg := fmt.Sprintf("GitHub %s for %s already exists (%s); relicta left its name, notes and settings unchanged", kind, tag, rel.HTMLURL)
+	if len(uploaded) > 0 {
+		msg += fmt.Sprintf("; uploaded %s", strings.Join(uploaded, ", "))
+	}
+	if len(skipped) > 0 {
+		msg += fmt.Sprintf("; kept the assets it already had: %s", strings.Join(skipped, ", "))
+	}
+	return &plugin.ExecuteResponse{Success: true, Message: msg, Outputs: outputs, Artifacts: artifacts}
 }
 
 // asset is a file to upload, found below the working directory.
@@ -337,17 +440,49 @@ func (s *Step) do(req *http.Request, token string, want int, out any) error {
 		b, _ := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
 		var e struct {
 			Message string `json:"message"`
+			Errors  []struct {
+				Code string `json:"code"`
+			} `json:"errors"`
 		}
-		msg := strings.TrimSpace(string(b))
+		ae := &apiError{status: resp.Status, msg: strings.TrimSpace(string(b))}
 		if json.Unmarshal(b, &e) == nil && e.Message != "" {
-			msg = e.Message
+			ae.msg = e.Message
+			for _, x := range e.Errors {
+				ae.codes = append(ae.codes, x.Code)
+			}
 		}
-		return scrub(fmt.Errorf("GitHub answered %s: %s", resp.Status, msg), token)
+		if token != "" && strings.Contains(ae.msg, token) {
+			ae.msg = strings.ReplaceAll(ae.msg, token, "[token]")
+		}
+		return ae
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(out); err != nil {
 		return fmt.Errorf("read GitHub's answer: %w", err)
 	}
 	return nil
+}
+
+// apiError is a GitHub answer with an unexpected status.
+type apiError struct {
+	status string
+	msg    string
+	codes  []string
+}
+
+func (e *apiError) Error() string {
+	if len(e.codes) > 0 {
+		return fmt.Sprintf("GitHub answered %s: %s (%s)", e.status, e.msg, strings.Join(e.codes, ", "))
+	}
+	return fmt.Sprintf("GitHub answered %s: %s", e.status, e.msg)
+}
+
+func (e *apiError) alreadyExists() bool {
+	for _, c := range e.codes {
+		if c == "already_exists" {
+			return true
+		}
+	}
+	return false
 }
 
 // scrub removes the token from an error text, in case anything ever echoes it.
