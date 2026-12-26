@@ -16,7 +16,9 @@ import (
 	"github.com/relicta-tech/relicta/v4/pkg/plugin"
 )
 
-const testToken = "ghp_builtinTestTokenMustNeverAppear0001"
+// Plainly fake: a token-shaped value would read as a leaked credential to
+// secret scanners, and the step does not check the format anyway.
+const testToken = "test-token-that-must-never-appear-in-output"
 
 // fakeGitHub records what the step sent and answers like the GitHub REST API.
 type fakeGitHub struct {
