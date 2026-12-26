@@ -26,6 +26,52 @@ to the project. Anyone can register it.
   the plugin registry, the Homebrew tap `relicta-tech/tap/relicta`, the
   GitHub Action, and the release assets. None of these depend on the domain.
 
+### ⚠️ Behavior changes
+
+- **Workspace packages must live inside the repository.** A
+  `monorepo.package_paths` or `monorepo.shared_dirs` entry, a `go.work` `use`
+  line, a pnpm or npm workspace glob or a Cargo member that leads outside the
+  repository root, whether by `../`, an absolute path or a symlink, now fails
+  `relicta plan`, `bump`, `publish`, `release` and `blast`. The error names each
+  entry. Before, such packages were read and versioned in place. If you point
+  at a sibling checkout on purpose, release it from its own repository, or
+  move the package into this one. A symlink between two places inside the
+  repository still works, relative or absolute.
+- **Version files must live inside the repository, symlinks included.**
+  `versioning.version_files` already refused `../` paths; a file reached
+  through a symlink that leads outside is now refused too, for reading and
+  for writing.
+- **What the repository's configuration names is written inside the
+  repository.** `changelog.file` and per-package `changelog_file`,
+  `output.log_file` and `governance.memory_path` from the repository's own
+  `.relicta.yaml`, the `.relicta` state folder, and `relicta policy init`'s
+  default folder are refused, by name, when they lead outside the repository by
+  `../`, an absolute path or a symlink. A changelog outside the repository is
+  no longer written. To log or keep memory elsewhere, set
+  `RELICTA_OUTPUT_LOG_FILE` or `RELICTA_GOVERNANCE_MEMORY_PATH`, or put the
+  setting in your own config outside the repository. A `.relicta.yaml` that is
+  a symlink out of the repository is refused, and so is a default policy folder
+  (`.relicta/policies`, `.github/relicta/policies`, `policies`) that is one; an
+  explicit `governance.policy_dir` keeps working wherever it points.
+- **A governance gate that is switched on must be there.** With
+  `governance.enabled`, `relicta approve`, `relicta publish`, `relicta
+  release` and the MCP approve and publish tools stop when governance did not
+  start or a policy file or folder did not load. In strict mode publish also
+  stops when the release cannot be loaded for evaluation or the evaluation
+  fails; advisory mode now warns where it was silent. Before, all of them went
+  ahead without the gate. `relicta plan` and `relicta policy list` warn about
+  the same. Nothing changes with governance switched off.
+
+### Security
+
+- Relicta no longer reads or rewrites files outside the repository through
+  paths its files name that lead out of it by `../`, an absolute path or a
+  symlink: workspace entries, package manifests, version files, changelogs,
+  the log file, governance memory, the `.relicta` state folder and default
+  policy folders. Discovery checks each package directory before reading it,
+  and manifests, version files and changelogs are read and written through the
+  repository root (Go's `os.Root`).
+
 ### Added
 
 - `relicta tag <tag> --commit <sha>` puts a signed tag on a reviewed, merged
