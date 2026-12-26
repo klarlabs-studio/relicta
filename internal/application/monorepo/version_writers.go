@@ -12,6 +12,7 @@ import (
 
 	"github.com/relicta-tech/relicta/v4/internal/domain/monorepo"
 	"github.com/relicta-tech/relicta/v4/internal/domain/version"
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
 )
 
 // VersionWriterRegistry provides access to version file writers by package type.
@@ -19,20 +20,29 @@ type VersionWriterRegistry struct {
 	writers map[monorepo.PackageType]monorepo.VersionFileWriter
 }
 
-// NewVersionWriterRegistry creates a registry with all built-in writers.
+// NewVersionWriterRegistry creates a registry with all built-in writers, not bound to a
+// repository: each writer confines its file access to the directory of the file it opens.
+// Production code goes through CompositeVersionWriter, which binds the writers to the
+// repository root.
 func NewVersionWriterRegistry() *VersionWriterRegistry {
+	return newVersionWriterRegistry(nil)
+}
+
+// newVersionWriterRegistry creates the writers with their file access going through files.
+func newVersionWriterRegistry(files manifestFiles) *VersionWriterRegistry {
+	a := fileAccess{files: files}
 	return &VersionWriterRegistry{
 		writers: map[monorepo.PackageType]monorepo.VersionFileWriter{
-			monorepo.PackageTypeNPM:       &NPMVersionWriter{},
-			monorepo.PackageTypeCargo:     &CargoVersionWriter{},
-			monorepo.PackageTypePython:    &PythonVersionWriter{},
-			monorepo.PackageTypeGoModule:  &GoModuleVersionWriter{},
-			monorepo.PackageTypeMaven:     &MavenVersionWriter{},
-			monorepo.PackageTypeGradle:    &GradleVersionWriter{},
-			monorepo.PackageTypeComposer:  &ComposerVersionWriter{},
-			monorepo.PackageTypeGem:       &GemVersionWriter{},
-			monorepo.PackageTypeNuGet:     &NuGetVersionWriter{},
-			monorepo.PackageTypeDirectory: &DirectoryVersionWriter{},
+			monorepo.PackageTypeNPM:       &NPMVersionWriter{a},
+			monorepo.PackageTypeCargo:     &CargoVersionWriter{a},
+			monorepo.PackageTypePython:    &PythonVersionWriter{a},
+			monorepo.PackageTypeGoModule:  &GoModuleVersionWriter{a},
+			monorepo.PackageTypeMaven:     &MavenVersionWriter{a},
+			monorepo.PackageTypeGradle:    &GradleVersionWriter{a},
+			monorepo.PackageTypeComposer:  &ComposerVersionWriter{a},
+			monorepo.PackageTypeGem:       &GemVersionWriter{a},
+			monorepo.PackageTypeNuGet:     &NuGetVersionWriter{a},
+			monorepo.PackageTypeDirectory: &DirectoryVersionWriter{a},
 		},
 	}
 }
@@ -48,7 +58,7 @@ func (r *VersionWriterRegistry) GetWriter(pkgType monorepo.PackageType) (monorep
 // -------------------------------------------------------------------
 
 // NPMVersionWriter handles versioning for NPM packages.
-type NPMVersionWriter struct{}
+type NPMVersionWriter struct{ fileAccess }
 
 // CanHandle returns true for NPM packages.
 func (w *NPMVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
@@ -58,7 +68,7 @@ func (w *NPMVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
 // ReadVersion reads the version from package.json.
 func (w *NPMVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (string, error) {
 	pkgJSONPath := filepath.Join(pkgPath, "package.json")
-	data, err := os.ReadFile(pkgJSONPath)
+	data, err := w.readFile(pkgJSONPath)
 	if err != nil {
 		return "", fmt.Errorf("reading package.json: %w", err)
 	}
@@ -76,7 +86,7 @@ func (w *NPMVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (str
 // WriteVersion updates the version in package.json.
 func (w *NPMVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver string) error {
 	pkgJSONPath := filepath.Join(pkgPath, "package.json")
-	data, err := os.ReadFile(pkgJSONPath)
+	data, err := w.readFile(pkgJSONPath)
 	if err != nil {
 		return fmt.Errorf("reading package.json: %w", err)
 	}
@@ -86,7 +96,7 @@ func (w *NPMVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver string
 		return fmt.Errorf("updating package.json: %w", err)
 	}
 
-	if err := writePreservingMode(pkgJSONPath, output); err != nil {
+	if err := w.writePreservingMode(pkgJSONPath, output); err != nil {
 		return fmt.Errorf("writing package.json: %w", err)
 	}
 
@@ -103,7 +113,7 @@ func (w *NPMVersionWriter) Files(pkgPath string) []string {
 // -------------------------------------------------------------------
 
 // CargoVersionWriter handles versioning for Rust/Cargo packages.
-type CargoVersionWriter struct{}
+type CargoVersionWriter struct{ fileAccess }
 
 // CanHandle returns true for Cargo packages.
 func (w *CargoVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
@@ -113,7 +123,7 @@ func (w *CargoVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
 // ReadVersion reads the version from Cargo.toml.
 func (w *CargoVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (string, error) {
 	cargoPath := filepath.Join(pkgPath, "Cargo.toml")
-	data, err := os.ReadFile(cargoPath)
+	data, err := w.readFile(cargoPath)
 	if err != nil {
 		return "", fmt.Errorf("reading Cargo.toml: %w", err)
 	}
@@ -131,7 +141,7 @@ func (w *CargoVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (s
 // WriteVersion updates the version in Cargo.toml.
 func (w *CargoVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver string) error {
 	cargoPath := filepath.Join(pkgPath, "Cargo.toml")
-	data, err := os.ReadFile(cargoPath)
+	data, err := w.readFile(cargoPath)
 	if err != nil {
 		return fmt.Errorf("reading Cargo.toml: %w", err)
 	}
@@ -144,7 +154,7 @@ func (w *CargoVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver stri
 		return fmt.Errorf("no version under [package] in %s", cargoPath)
 	}
 
-	if err := writePreservingMode(cargoPath, newData); err != nil {
+	if err := w.writePreservingMode(cargoPath, newData); err != nil {
 		return fmt.Errorf("writing Cargo.toml: %w", err)
 	}
 
@@ -161,7 +171,7 @@ func (w *CargoVersionWriter) Files(pkgPath string) []string {
 // -------------------------------------------------------------------
 
 // PythonVersionWriter handles versioning for Python packages.
-type PythonVersionWriter struct{}
+type PythonVersionWriter struct{ fileAccess }
 
 // CanHandle returns true for Python packages.
 func (w *PythonVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
@@ -172,7 +182,7 @@ func (w *PythonVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
 func (w *PythonVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (string, error) {
 	// Try pyproject.toml first
 	pyprojectPath := filepath.Join(pkgPath, "pyproject.toml")
-	if data, err := os.ReadFile(pyprojectPath); err == nil {
+	if data, err := w.readFile(pyprojectPath); err == nil {
 		re := regexp.MustCompile(`(?m)^\s*version\s*=\s*"([^"]+)"`)
 		if matches := re.FindSubmatch(data); len(matches) >= 2 {
 			return string(matches[1]), nil
@@ -181,7 +191,7 @@ func (w *PythonVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (
 
 	// Try setup.py
 	setupPath := filepath.Join(pkgPath, "setup.py")
-	if data, err := os.ReadFile(setupPath); err == nil {
+	if data, err := w.readFile(setupPath); err == nil {
 		re := regexp.MustCompile(`version\s*=\s*["']([^"']+)["']`)
 		if matches := re.FindSubmatch(data); len(matches) >= 2 {
 			return string(matches[1]), nil
@@ -190,7 +200,7 @@ func (w *PythonVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (
 
 	// Try __version__.py
 	versionPath := filepath.Join(pkgPath, "__version__.py")
-	if data, err := os.ReadFile(versionPath); err == nil {
+	if data, err := w.readFile(versionPath); err == nil {
 		re := regexp.MustCompile(`__version__\s*=\s*["']([^"']+)["']`)
 		if matches := re.FindSubmatch(data); len(matches) >= 2 {
 			return string(matches[1]), nil
@@ -208,13 +218,13 @@ func (w *PythonVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver str
 	// [project] is the PEP 621 home for the version; [tool.poetry] is Poetry's. Both are
 	// scoped, so a version pinned under [tool.poetry.dependencies] is left alone.
 	pyprojectPath := filepath.Join(pkgPath, "pyproject.toml")
-	if data, err := os.ReadFile(pyprojectPath); err == nil {
+	if data, err := w.readFile(pyprojectPath); err == nil {
 		for _, table := range []string{"project", "tool.poetry"} {
 			newData, ok := setTOMLTableValue(data, table, "version", ver)
 			if !ok {
 				continue
 			}
-			if err := writePreservingMode(pyprojectPath, newData); err != nil {
+			if err := w.writePreservingMode(pyprojectPath, newData); err != nil {
 				return fmt.Errorf("writing pyproject.toml: %w", err)
 			}
 			wrote = true
@@ -224,11 +234,11 @@ func (w *PythonVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver str
 
 	// Update setup.py if exists
 	setupPath := filepath.Join(pkgPath, "setup.py")
-	if data, err := os.ReadFile(setupPath); err == nil {
+	if data, err := w.readFile(setupPath); err == nil {
 		re := regexp.MustCompile(`(version\s*=\s*)["'][^"']+["']`)
 		if re.Match(data) {
 			newData := re.ReplaceAll(data, []byte(fmt.Sprintf(`${1}"%s"`, ver)))
-			if err := os.WriteFile(setupPath, newData, 0644); err != nil {
+			if err := w.writeFile(setupPath, newData, 0644); err != nil {
 				return fmt.Errorf("writing setup.py: %w", err)
 			}
 			wrote = true
@@ -237,10 +247,10 @@ func (w *PythonVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver str
 
 	// Update __version__.py if exists
 	versionPath := filepath.Join(pkgPath, "__version__.py")
-	if data, err := os.ReadFile(versionPath); err == nil {
+	if data, err := w.readFile(versionPath); err == nil {
 		re := regexp.MustCompile(`(__version__\s*=\s*)["'][^"']+["']`)
 		newData := re.ReplaceAll(data, []byte(fmt.Sprintf(`${1}"%s"`, ver)))
-		if err := os.WriteFile(versionPath, newData, 0644); err != nil {
+		if err := w.writeFile(versionPath, newData, 0644); err != nil {
 			return fmt.Errorf("writing __version__.py: %w", err)
 		}
 		wrote = true
@@ -258,7 +268,7 @@ func (w *PythonVersionWriter) Files(pkgPath string) []string {
 	var files []string
 	for _, f := range []string{"pyproject.toml", "setup.py", "__version__.py"} {
 		path := filepath.Join(pkgPath, f)
-		if _, err := os.Stat(path); err == nil {
+		if _, err := w.stat(path); err == nil {
 			files = append(files, path)
 		}
 	}
@@ -270,7 +280,7 @@ func (w *PythonVersionWriter) Files(pkgPath string) []string {
 // -------------------------------------------------------------------
 
 // GoModuleVersionWriter handles versioning for Go modules.
-type GoModuleVersionWriter struct{}
+type GoModuleVersionWriter struct{ fileAccess }
 
 // CanHandle returns true for Go modules.
 func (w *GoModuleVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
@@ -287,7 +297,7 @@ func (w *GoModuleVersionWriter) ReadVersion(ctx context.Context, pkgPath string)
 	}
 
 	for _, p := range paths {
-		if data, err := os.ReadFile(p); err == nil {
+		if data, err := w.readFile(p); err == nil {
 			re := regexp.MustCompile(`(?m)^\s*(?:const\s+)?(?:Version|version)\s*(?:string\s*)?=\s*"([^"]+)"`)
 			if matches := re.FindSubmatch(data); len(matches) >= 2 {
 				return string(matches[1]), nil
@@ -308,11 +318,11 @@ func (w *GoModuleVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver s
 	}
 
 	for _, p := range paths {
-		if data, err := os.ReadFile(p); err == nil {
+		if data, err := w.readFile(p); err == nil {
 			re := regexp.MustCompile(`(?m)^(\s*(?:const\s+)?(?:Version|version)\s*(?:string\s*)?=\s*)"[^"]+"`)
 			if re.Match(data) {
 				newData := re.ReplaceAll(data, []byte(fmt.Sprintf(`${1}"%s"`, ver)))
-				if err := os.WriteFile(p, newData, 0644); err != nil {
+				if err := w.writeFile(p, newData, 0644); err != nil {
 					return fmt.Errorf("writing %s: %w", p, err)
 				}
 				return nil
@@ -331,7 +341,7 @@ func (w *GoModuleVersionWriter) Files(pkgPath string) []string {
 		filepath.Join(pkgPath, "pkg", "version", "version.go"),
 	}
 	for _, p := range paths {
-		if _, err := os.Stat(p); err == nil {
+		if _, err := w.stat(p); err == nil {
 			return []string{p}
 		}
 	}
@@ -343,7 +353,7 @@ func (w *GoModuleVersionWriter) Files(pkgPath string) []string {
 // -------------------------------------------------------------------
 
 // MavenVersionWriter handles versioning for Maven packages.
-type MavenVersionWriter struct{}
+type MavenVersionWriter struct{ fileAccess }
 
 // CanHandle returns true for Maven packages.
 func (w *MavenVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
@@ -353,7 +363,7 @@ func (w *MavenVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
 // ReadVersion reads the version from pom.xml.
 func (w *MavenVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (string, error) {
 	pomPath := filepath.Join(pkgPath, "pom.xml")
-	data, err := os.ReadFile(pomPath)
+	data, err := w.readFile(pomPath)
 	if err != nil {
 		return "", fmt.Errorf("reading pom.xml: %w", err)
 	}
@@ -370,7 +380,7 @@ func (w *MavenVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (s
 // WriteVersion updates the version in pom.xml.
 func (w *MavenVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver string) error {
 	pomPath := filepath.Join(pkgPath, "pom.xml")
-	data, err := os.ReadFile(pomPath)
+	data, err := w.readFile(pomPath)
 	if err != nil {
 		return fmt.Errorf("reading pom.xml: %w", err)
 	}
@@ -380,7 +390,7 @@ func (w *MavenVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver stri
 	re := regexp.MustCompile(`(?s)(<project[^>]*>.*?<version>)[^<]+(</version>)`)
 	newData := re.ReplaceAll(data, []byte(fmt.Sprintf("${1}%s${2}", ver)))
 
-	if err := os.WriteFile(pomPath, newData, 0644); err != nil {
+	if err := w.writeFile(pomPath, newData, 0644); err != nil {
 		return fmt.Errorf("writing pom.xml: %w", err)
 	}
 
@@ -397,7 +407,7 @@ func (w *MavenVersionWriter) Files(pkgPath string) []string {
 // -------------------------------------------------------------------
 
 // GradleVersionWriter handles versioning for Gradle packages.
-type GradleVersionWriter struct{}
+type GradleVersionWriter struct{ fileAccess }
 
 // CanHandle returns true for Gradle packages.
 func (w *GradleVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
@@ -408,7 +418,7 @@ func (w *GradleVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
 func (w *GradleVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (string, error) {
 	// Try build.gradle.kts first (Kotlin DSL)
 	ktsPath := filepath.Join(pkgPath, "build.gradle.kts")
-	if data, err := os.ReadFile(ktsPath); err == nil {
+	if data, err := w.readFile(ktsPath); err == nil {
 		re := regexp.MustCompile(`(?m)^\s*version\s*=\s*"([^"]+)"`)
 		if matches := re.FindSubmatch(data); len(matches) >= 2 {
 			return string(matches[1]), nil
@@ -417,7 +427,7 @@ func (w *GradleVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (
 
 	// Try build.gradle (Groovy)
 	groovyPath := filepath.Join(pkgPath, "build.gradle")
-	if data, err := os.ReadFile(groovyPath); err == nil {
+	if data, err := w.readFile(groovyPath); err == nil {
 		re := regexp.MustCompile(`(?m)^\s*version\s*[=:]\s*['"]?([^'"]+)['"]?`)
 		if matches := re.FindSubmatch(data); len(matches) >= 2 {
 			return strings.TrimSpace(string(matches[1])), nil
@@ -431,11 +441,11 @@ func (w *GradleVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (
 func (w *GradleVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver string) error {
 	// Try build.gradle.kts first
 	ktsPath := filepath.Join(pkgPath, "build.gradle.kts")
-	if data, err := os.ReadFile(ktsPath); err == nil {
+	if data, err := w.readFile(ktsPath); err == nil {
 		re := regexp.MustCompile(`(?m)^(\s*version\s*=\s*)"[^"]+"`)
 		if re.Match(data) {
 			newData := re.ReplaceAll(data, []byte(fmt.Sprintf(`${1}"%s"`, ver)))
-			if err := os.WriteFile(ktsPath, newData, 0644); err != nil {
+			if err := w.writeFile(ktsPath, newData, 0644); err != nil {
 				return fmt.Errorf("writing build.gradle.kts: %w", err)
 			}
 			return nil
@@ -444,11 +454,11 @@ func (w *GradleVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver str
 
 	// Try build.gradle
 	groovyPath := filepath.Join(pkgPath, "build.gradle")
-	if data, err := os.ReadFile(groovyPath); err == nil {
+	if data, err := w.readFile(groovyPath); err == nil {
 		re := regexp.MustCompile(`(?m)^(\s*version\s*[=:]\s*)['"]?[^'"]+['"]?`)
 		if re.Match(data) {
 			newData := re.ReplaceAll(data, []byte(fmt.Sprintf(`${1}'%s'`, ver)))
-			if err := os.WriteFile(groovyPath, newData, 0644); err != nil {
+			if err := w.writeFile(groovyPath, newData, 0644); err != nil {
 				return fmt.Errorf("writing build.gradle: %w", err)
 			}
 			return nil
@@ -461,11 +471,11 @@ func (w *GradleVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver str
 // Files returns the files that will be modified.
 func (w *GradleVersionWriter) Files(pkgPath string) []string {
 	ktsPath := filepath.Join(pkgPath, "build.gradle.kts")
-	if _, err := os.Stat(ktsPath); err == nil {
+	if _, err := w.stat(ktsPath); err == nil {
 		return []string{ktsPath}
 	}
 	groovyPath := filepath.Join(pkgPath, "build.gradle")
-	if _, err := os.Stat(groovyPath); err == nil {
+	if _, err := w.stat(groovyPath); err == nil {
 		return []string{groovyPath}
 	}
 	return nil
@@ -476,7 +486,7 @@ func (w *GradleVersionWriter) Files(pkgPath string) []string {
 // -------------------------------------------------------------------
 
 // ComposerVersionWriter handles versioning for PHP/Composer packages.
-type ComposerVersionWriter struct{}
+type ComposerVersionWriter struct{ fileAccess }
 
 // CanHandle returns true for Composer packages.
 func (w *ComposerVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
@@ -486,7 +496,7 @@ func (w *ComposerVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
 // ReadVersion reads the version from composer.json.
 func (w *ComposerVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (string, error) {
 	composerPath := filepath.Join(pkgPath, "composer.json")
-	data, err := os.ReadFile(composerPath)
+	data, err := w.readFile(composerPath)
 	if err != nil {
 		return "", fmt.Errorf("reading composer.json: %w", err)
 	}
@@ -504,7 +514,7 @@ func (w *ComposerVersionWriter) ReadVersion(ctx context.Context, pkgPath string)
 // WriteVersion updates the version in composer.json.
 func (w *ComposerVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver string) error {
 	composerPath := filepath.Join(pkgPath, "composer.json")
-	data, err := os.ReadFile(composerPath)
+	data, err := w.readFile(composerPath)
 	if err != nil {
 		return fmt.Errorf("reading composer.json: %w", err)
 	}
@@ -523,7 +533,7 @@ func (w *ComposerVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver s
 
 	output = append(output, '\n')
 
-	if err := os.WriteFile(composerPath, output, 0644); err != nil {
+	if err := w.writeFile(composerPath, output, 0644); err != nil {
 		return fmt.Errorf("writing composer.json: %w", err)
 	}
 
@@ -540,7 +550,7 @@ func (w *ComposerVersionWriter) Files(pkgPath string) []string {
 // -------------------------------------------------------------------
 
 // GemVersionWriter handles versioning for Ruby gems.
-type GemVersionWriter struct{}
+type GemVersionWriter struct{ fileAccess }
 
 // CanHandle returns true for Ruby gems.
 func (w *GemVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
@@ -552,7 +562,7 @@ func (w *GemVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (str
 	// Try version.rb first (preferred location)
 	versionFiles, _ := filepath.Glob(filepath.Join(pkgPath, "lib", "*", "version.rb"))
 	for _, vf := range versionFiles {
-		if data, err := os.ReadFile(vf); err == nil {
+		if data, err := w.readFile(vf); err == nil {
 			re := regexp.MustCompile(`VERSION\s*=\s*["']([^"']+)["']`)
 			if matches := re.FindSubmatch(data); len(matches) >= 2 {
 				return string(matches[1]), nil
@@ -563,7 +573,7 @@ func (w *GemVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (str
 	// Try gemspec
 	gemspecs, _ := filepath.Glob(filepath.Join(pkgPath, "*.gemspec"))
 	for _, gs := range gemspecs {
-		if data, err := os.ReadFile(gs); err == nil {
+		if data, err := w.readFile(gs); err == nil {
 			re := regexp.MustCompile(`\.version\s*=\s*["']([^"']+)["']`)
 			if matches := re.FindSubmatch(data); len(matches) >= 2 {
 				return string(matches[1]), nil
@@ -581,11 +591,11 @@ func (w *GemVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver string
 	// Update version.rb if exists
 	versionFiles, _ := filepath.Glob(filepath.Join(pkgPath, "lib", "*", "version.rb"))
 	for _, vf := range versionFiles {
-		if data, err := os.ReadFile(vf); err == nil {
+		if data, err := w.readFile(vf); err == nil {
 			re := regexp.MustCompile(`(VERSION\s*=\s*)["'][^"']+["']`)
 			if re.Match(data) {
 				newData := re.ReplaceAll(data, []byte(fmt.Sprintf(`${1}"%s"`, ver)))
-				if err := os.WriteFile(vf, newData, 0644); err != nil {
+				if err := w.writeFile(vf, newData, 0644); err != nil {
 					return fmt.Errorf("writing %s: %w", vf, err)
 				}
 				wrote = true
@@ -611,7 +621,7 @@ func (w *GemVersionWriter) Files(pkgPath string) []string {
 // -------------------------------------------------------------------
 
 // NuGetVersionWriter handles versioning for .NET/NuGet packages.
-type NuGetVersionWriter struct{}
+type NuGetVersionWriter struct{ fileAccess }
 
 // CanHandle returns true for NuGet packages.
 func (w *NuGetVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
@@ -625,7 +635,7 @@ func (w *NuGetVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (s
 		return "", fmt.Errorf("no .csproj file found")
 	}
 
-	data, err := os.ReadFile(csproj[0])
+	data, err := w.readFile(csproj[0])
 	if err != nil {
 		return "", fmt.Errorf("reading .csproj: %w", err)
 	}
@@ -645,7 +655,7 @@ func (w *NuGetVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver stri
 		return fmt.Errorf("no .csproj file found")
 	}
 
-	data, err := os.ReadFile(csproj[0])
+	data, err := w.readFile(csproj[0])
 	if err != nil {
 		return fmt.Errorf("reading .csproj: %w", err)
 	}
@@ -653,7 +663,7 @@ func (w *NuGetVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver stri
 	re := regexp.MustCompile(`(<Version>)[^<]+(</Version>)`)
 	newData := re.ReplaceAll(data, []byte(fmt.Sprintf("${1}%s${2}", ver)))
 
-	if err := os.WriteFile(csproj[0], newData, 0644); err != nil {
+	if err := w.writeFile(csproj[0], newData, 0644); err != nil {
 		return fmt.Errorf("writing .csproj: %w", err)
 	}
 
@@ -671,7 +681,7 @@ func (w *NuGetVersionWriter) Files(pkgPath string) []string {
 // -------------------------------------------------------------------
 
 // DirectoryVersionWriter handles versioning for plain directories using a VERSION file.
-type DirectoryVersionWriter struct{}
+type DirectoryVersionWriter struct{ fileAccess }
 
 // CanHandle returns true for directory type packages.
 func (w *DirectoryVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
@@ -681,7 +691,7 @@ func (w *DirectoryVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
 // ReadVersion reads the version from VERSION file.
 func (w *DirectoryVersionWriter) ReadVersion(ctx context.Context, pkgPath string) (string, error) {
 	versionPath := filepath.Join(pkgPath, "VERSION")
-	data, err := os.ReadFile(versionPath)
+	data, err := w.readFile(versionPath)
 	if err != nil {
 		return "", fmt.Errorf("reading VERSION file: %w", err)
 	}
@@ -692,7 +702,7 @@ func (w *DirectoryVersionWriter) ReadVersion(ctx context.Context, pkgPath string
 // WriteVersion updates the version in VERSION file.
 func (w *DirectoryVersionWriter) WriteVersion(ctx context.Context, pkgPath, ver string) error {
 	versionPath := filepath.Join(pkgPath, "VERSION")
-	if err := os.WriteFile(versionPath, []byte(ver+"\n"), 0644); err != nil {
+	if err := w.writeFile(versionPath, []byte(ver+"\n"), 0644); err != nil {
 		return fmt.Errorf("writing VERSION file: %w", err)
 	}
 	return nil
@@ -708,6 +718,10 @@ func (w *DirectoryVersionWriter) Files(pkgPath string) []string {
 // -------------------------------------------------------------------
 
 // CompositeVersionWriter applies multiple writers based on package type.
+//
+// Every read and write is bound to the repository root it is given: package paths and manifest
+// names come from the repository being released, and a manifest that is a symlink, or sits in a
+// directory reached through one, must not lead relicta to read or rewrite a file outside it.
 type CompositeVersionWriter struct {
 	registry *VersionWriterRegistry
 }
@@ -725,27 +739,41 @@ func (w *CompositeVersionWriter) CanHandle(pkgType monorepo.PackageType) bool {
 	return ok
 }
 
-// ReadVersion reads the version using the appropriate writer.
-func (w *CompositeVersionWriter) ReadVersion(ctx context.Context, pkgPath string, pkgType monorepo.PackageType) (version.SemanticVersion, error) {
-	writer, ok := w.registry.GetWriter(pkgType)
-	if !ok {
-		return version.Zero, fmt.Errorf("no version writer for package type: %s", pkgType)
+// writerIn returns the writer for pkgType with its file access confined to root.
+func (w *CompositeVersionWriter) writerIn(root string, pkgType monorepo.PackageType) (monorepo.VersionFileWriter, func(), error) {
+	if _, ok := w.registry.GetWriter(pkgType); !ok {
+		return nil, nil, fmt.Errorf("no version writer for package type: %s", pkgType)
 	}
+	files, err := fileutil.OpenRootFiles(root)
+	if err != nil {
+		return nil, nil, fmt.Errorf("open repository root: %w", err)
+	}
+	writer, _ := newVersionWriterRegistry(files).GetWriter(pkgType)
+	return writer, func() { _ = files.Close() }, nil
+}
+
+// ReadVersion reads the version of the package at pkgPath, inside the repository at root.
+func (w *CompositeVersionWriter) ReadVersion(ctx context.Context, root, pkgPath string, pkgType monorepo.PackageType) (version.SemanticVersion, error) {
+	writer, done, err := w.writerIn(root, pkgType)
+	if err != nil {
+		return version.Zero, err
+	}
+	defer done()
 
 	verStr, err := writer.ReadVersion(ctx, pkgPath)
 	if err != nil {
 		return version.Zero, err
 	}
-
 	return version.Parse(verStr)
 }
 
-// WriteVersion updates the version using the appropriate writer.
-func (w *CompositeVersionWriter) WriteVersion(ctx context.Context, pkgPath string, pkgType monorepo.PackageType, ver version.SemanticVersion) error {
-	writer, ok := w.registry.GetWriter(pkgType)
-	if !ok {
-		return fmt.Errorf("no version writer for package type: %s", pkgType)
+// WriteVersion writes ver into the package at pkgPath, inside the repository at root.
+func (w *CompositeVersionWriter) WriteVersion(ctx context.Context, root, pkgPath string, pkgType monorepo.PackageType, ver version.SemanticVersion) error {
+	writer, done, err := w.writerIn(root, pkgType)
+	if err != nil {
+		return err
 	}
+	defer done()
 
 	return writer.WriteVersion(ctx, pkgPath, ver.String())
 }
@@ -757,4 +785,64 @@ func (w *CompositeVersionWriter) Files(pkgPath string, pkgType monorepo.PackageT
 		return nil
 	}
 	return writer.Files(pkgPath)
+}
+
+// manifestFiles is how version writers reach manifests: fileutil.RootFiles bound to the
+// repository root in production.
+type manifestFiles interface {
+	ReadFile(path string) ([]byte, error)
+	WriteFile(path string, data []byte, perm os.FileMode) error
+	Stat(path string) (os.FileInfo, error)
+}
+
+// fileAccess gives a version writer its file operations. Bound (files set), every path is
+// confined to the repository root. Unbound, as when a writer is built on its own, each
+// operation confines itself to the directory of the file it touches, so a manifest that is a
+// symlink out of its package is refused either way.
+type fileAccess struct {
+	files manifestFiles
+}
+
+func (a fileAccess) in(path string, op func(files manifestFiles) error) error {
+	if a.files != nil {
+		return op(a.files)
+	}
+	files, err := fileutil.OpenRootFiles(filepath.Dir(path))
+	if err != nil {
+		return err
+	}
+	defer func() { _ = files.Close() }()
+	return op(files)
+}
+
+func (a fileAccess) readFile(path string) (data []byte, err error) {
+	err = a.in(path, func(f manifestFiles) error {
+		data, err = f.ReadFile(path)
+		return err
+	})
+	return data, err
+}
+
+func (a fileAccess) stat(path string) (info os.FileInfo, err error) {
+	err = a.in(path, func(f manifestFiles) error {
+		info, err = f.Stat(path)
+		return err
+	})
+	return info, err
+}
+
+func (a fileAccess) writeFile(path string, data []byte, perm os.FileMode) error {
+	return a.in(path, func(f manifestFiles) error { return f.WriteFile(path, data, perm) })
+}
+
+// writePreservingMode rewrites a manifest with the permissions it already had.
+//
+// A fixed 0644 would widen a manifest somebody deliberately kept private, and a release is not
+// the moment to change who can read a file.
+func (a fileAccess) writePreservingMode(path string, data []byte) error {
+	mode := os.FileMode(0o644)
+	if info, err := a.stat(path); err == nil {
+		mode = info.Mode().Perm()
+	}
+	return a.writeFile(path, data, mode)
 }

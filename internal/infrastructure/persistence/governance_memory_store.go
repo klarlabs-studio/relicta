@@ -78,6 +78,10 @@ func OpenGovernanceMemoryStore(
 		return GovernanceMemoryStore{}, fmt.Errorf("persistence: %w", err)
 	}
 
+	if err := requireStateInside(cfg.Backend, repoRoot); err != nil {
+		return GovernanceMemoryStore{}, err
+	}
+
 	switch cfg.Backend {
 	case config.BackendFile:
 		return openFileGovernanceMemory(fileDir)

@@ -84,6 +84,10 @@ func OpenReleaseRunStore(
 		return ReleaseRunStore{}, fmt.Errorf("persistence: %w", err)
 	}
 
+	if err := requireStateInside(cfg.Backend, repoRoot); err != nil {
+		return ReleaseRunStore{}, err
+	}
+
 	switch cfg.Backend {
 	case config.BackendFile:
 		// Unchanged and deliberately identical to what the container constructed before

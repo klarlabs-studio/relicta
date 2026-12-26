@@ -33,7 +33,7 @@ func TestUpdateChangelogFile(t *testing.T) {
 
 	// Test update
 	newEntry := "## 1.0.0 - 2024-01-01\n\n- Initial release\n"
-	err = updateChangelogFile(changelogPath, newEntry)
+	err = updateChangelogFile(rootFilesFor(t, filepath.Dir(changelogPath)), changelogPath, newEntry)
 
 	if err != nil {
 		t.Errorf("updateChangelogFile() error = %v", err)
@@ -57,7 +57,7 @@ func TestUpdateChangelogFile_NonExistent(t *testing.T) {
 
 	// Test with non-existent file
 	newEntry := "## 1.0.0 - 2024-01-01\n\n- Initial release\n"
-	err := updateChangelogFile(changelogPath, newEntry)
+	err := updateChangelogFile(rootFilesFor(t, filepath.Dir(changelogPath)), changelogPath, newEntry)
 
 	if err != nil {
 		t.Errorf("updateChangelogFile() with new file error = %v", err)
@@ -83,7 +83,7 @@ func TestUpdateChangelogFile_NoInsertionPoint(t *testing.T) {
 
 	// Test update when no insertion point is found
 	newEntry := "## 1.0.0 - 2024-01-01\n\n- Initial release\n"
-	err = updateChangelogFile(changelogPath, newEntry)
+	err = updateChangelogFile(rootFilesFor(t, filepath.Dir(changelogPath)), changelogPath, newEntry)
 
 	if err != nil {
 		t.Errorf("updateChangelogFile() error = %v", err)
@@ -139,7 +139,7 @@ All notable changes to this project will be documented in this file.
 
 - New feature
 `
-	err = updateChangelogFile(changelogPath, newEntry)
+	err = updateChangelogFile(rootFilesFor(t, filepath.Dir(changelogPath)), changelogPath, newEntry)
 	if err != nil {
 		t.Errorf("updateChangelogFile() error = %v", err)
 	}
@@ -195,7 +195,7 @@ All notable changes to this project will be documented in this file.
 
 - New feature
 `
-	err = updateChangelogFile(changelogPath, newEntry)
+	err = updateChangelogFile(rootFilesFor(t, filepath.Dir(changelogPath)), changelogPath, newEntry)
 	if err != nil {
 		t.Errorf("updateChangelogFile() error = %v", err)
 	}

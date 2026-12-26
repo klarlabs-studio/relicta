@@ -739,7 +739,10 @@ serde = "1.0"
 			err = os.WriteFile(filepath.Join(pkgDir, "Cargo.toml"), []byte(tt.cargoToml), 0644)
 			require.NoError(t, err)
 
-			pkg, err := detector.parseCargoPackage(pkgDir, tmpDir)
+			scan, err := workspace.NewPackageScan(tmpDir)
+			require.NoError(t, err)
+			defer scan.Close()
+			pkg, err := detector.parseCargoPackage(scan, tt.name, pkgDir, tmpDir)
 			if tt.wantErr {
 				assert.Error(t, err)
 				return
@@ -753,8 +756,13 @@ serde = "1.0"
 
 func TestFileDetector_parseCargoPackage_FileNotFound(t *testing.T) {
 	detector := NewFileDetector()
-	_, err := detector.parseCargoPackage("/nonexistent/path", "/")
+	tmpDir := t.TempDir()
+	scan, err := workspace.NewPackageScan(tmpDir)
+	require.NoError(t, err)
+	defer scan.Close()
+	_, err = detector.parseCargoPackage(scan, "missing", filepath.Join(tmpDir, "missing"), tmpDir)
 	assert.Error(t, err)
+	assert.NoError(t, scan.Err(), "a missing manifest is not a refused entry")
 }
 
 func TestFileDetector_parseGenericPackage(t *testing.T) {

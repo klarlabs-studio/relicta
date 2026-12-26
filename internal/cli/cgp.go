@@ -10,6 +10,8 @@ import (
 	"strings"
 	"text/tabwriter"
 
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
+
 	"github.com/spf13/cobra"
 
 	"github.com/relicta-tech/relicta/v4/internal/cgp/protocol"
@@ -88,6 +90,11 @@ func cgpStore(ctx context.Context) (*protocol.FileProposalStore, error) {
 	repoInfo, err := app.GitAdapter().GetInfo(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to resolve the repository: %w", err)
+	}
+	// Proposals are written under .relicta/cgp by fixed names; a .relicta tree that leads out of
+	// the repository through a symlink would redirect them.
+	if err := fileutil.RequireTreeInside(repoInfo.Path, ".relicta"); err != nil {
+		return nil, err
 	}
 	return protocol.NewFileProposalStore(repoInfo.Path), nil
 }

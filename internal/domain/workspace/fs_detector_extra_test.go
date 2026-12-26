@@ -206,7 +206,7 @@ func TestFSDetector_DiscoverPackagesByGlob(t *testing.T) {
 		PackagePaths: []string{"packages/*"},
 	}
 
-	pkgs, err := d.discoverPackagesByGlob(ws)
+	pkgs, err := d.DiscoverPackages(context.Background(), ws)
 	if err != nil {
 		t.Fatalf("discoverPackagesByGlob() error = %v", err)
 	}
@@ -233,7 +233,7 @@ func TestFSDetector_DiscoverPackagesByGlob_WithExcludes(t *testing.T) {
 		ExcludePaths: []string{"packages/test-util"},
 	}
 
-	pkgs, err := d.discoverPackagesByGlob(ws)
+	pkgs, err := d.DiscoverPackages(context.Background(), ws)
 	if err != nil {
 		t.Fatalf("discoverPackagesByGlob() error = %v", err)
 	}
@@ -262,7 +262,7 @@ func TestFSDetector_DiscoverPackagesByGlob_DefaultPatterns(t *testing.T) {
 		PackagePaths: nil, // Will use defaults
 	}
 
-	pkgs, err := d.discoverPackagesByGlob(ws)
+	pkgs, err := d.DiscoverPackages(context.Background(), ws)
 	if err != nil {
 		t.Fatalf("discoverPackagesByGlob() error = %v", err)
 	}

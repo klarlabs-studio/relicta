@@ -18,7 +18,6 @@ package versioning
 
 import (
 	"fmt"
-	"os"
 	"strings"
 
 	"github.com/relicta-tech/relicta/v4/internal/config"
@@ -115,7 +114,7 @@ func ReadCurrentVersion(repoRoot string, t config.VersionTarget) (version.Semant
 		return version.SemanticVersion{}, fmt.Errorf("version file %s: %w", t.Path, err)
 	}
 
-	data, err := os.ReadFile(abs) //nolint:gosec // abs is confined to repoRoot by resolveInRepo
+	data, err := readInRepo(repoRoot, abs)
 	if err != nil {
 		return version.SemanticVersion{}, fmt.Errorf("reading version file %s: %w", t.Path, err)
 	}

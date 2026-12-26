@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
+
 	"github.com/spf13/cobra"
 
 	"github.com/relicta-tech/relicta/v4/internal/cgp/policy/dsl"
@@ -44,8 +46,17 @@ func runPolicyInit(cmd *cobra.Command, _ []string) error {
 		return err
 	}
 
+	// --dir is the operator's own choice. The default comes from where the repository keeps its
+	// policies, and the repository can make that a symlink: it is written inside the repository
+	// only.
+	var files *fileutil.RootFiles
 	dir := policyInitDir
 	if dir == "" {
+		var err error
+		if files, err = repoFiles(cmd.Context()); err != nil {
+			return err
+		}
+		defer func() { _ = files.Close() }()
 		// The first of the directories the loader searches, so the file is live
 		// the moment it is written.
 		paths := dsl.DefaultPolicyPaths()
@@ -53,21 +64,35 @@ func runPolicyInit(cmd *cobra.Command, _ []string) error {
 			return fmt.Errorf("no policy search paths are configured")
 		}
 		dir = paths[0]
+		abs, err := filepath.Abs(dir)
+		if err != nil {
+			return err
+		}
+		if files.Escapes(abs) {
+			return fmt.Errorf("policy directory %q leads outside the repository %s; relicta writes "+
+				"policies only inside the repository", dir, files.Dir())
+		}
+		dir = abs
 	}
 
-	if err := os.MkdirAll(dir, 0o750); err != nil {
+	mkdirAll, stat, writeFile := os.MkdirAll, os.Stat, os.WriteFile
+	if files != nil {
+		mkdirAll, stat, writeFile = files.MkdirAll, files.Stat, files.WriteFile
+	}
+
+	if err := mkdirAll(dir, 0o750); err != nil {
 		return fmt.Errorf("create policy directory %s: %w", dir, err)
 	}
 
 	target := filepath.Join(dir, starter.Filename)
-	if _, statErr := os.Stat(target); statErr == nil && !policyInitForce {
+	if _, statErr := stat(target); statErr == nil && !policyInitForce {
 		// Overwriting silently would discard rules someone wrote, which is the
 		// one thing a governance tool must not do to its own governance.
 		return fmt.Errorf("%s already exists; pass --force to overwrite it, or "+
 			"--template to write a different one", target)
 	}
 
-	if err := os.WriteFile(target, []byte(starter.Content), 0o600); err != nil {
+	if err := writeFile(target, []byte(starter.Content), 0o600); err != nil {
 		return fmt.Errorf("write %s: %w", target, err)
 	}
 

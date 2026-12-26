@@ -18,7 +18,7 @@ func TestUpdateChangelogFileInsertsContent(t *testing.T) {
 	}
 
 	newContent := "## [Unreleased]\n- upcoming change"
-	if err := updateChangelogFile(path, newContent); err != nil {
+	if err := updateChangelogFile(rootFilesFor(t, filepath.Dir(path)), path, newContent); err != nil {
 		t.Fatalf("updateChangelogFile error: %v", err)
 	}
 
@@ -36,7 +36,7 @@ func TestUpdateChangelogFileInsertsContent(t *testing.T) {
 func TestUpdateChangelogFileCreatesHeader(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "CHANGELOG.md")
-	if err := updateChangelogFile(path, "## [Unreleased]\n- init"); err != nil {
+	if err := updateChangelogFile(rootFilesFor(t, filepath.Dir(path)), path, "## [Unreleased]\n- init"); err != nil {
 		t.Fatalf("updateChangelogFile error: %v", err)
 	}
 
@@ -58,7 +58,9 @@ func TestHandleChangelogUpdateWritesNotes(t *testing.T) {
 	cfg.Changelog.File = filepath.Join(dir, "CHANGELOG.md")
 
 	rel := newNotesReadyRelease(t, "changelog-updates")
-	handleChangelogUpdate(rel)
+	if err := handleChangelogUpdate(dir, rel); err != nil {
+		t.Fatalf("handleChangelogUpdate: %v", err)
+	}
 
 	data, err := os.ReadFile(cfg.Changelog.File)
 	if err != nil {

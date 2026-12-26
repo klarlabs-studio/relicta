@@ -86,7 +86,9 @@ type MonorepoAnalyzer struct {
 
 // VersionReader reads package versions from manifest files.
 type VersionReader interface {
-	ReadVersion(ctx context.Context, pkgPath string, pkgType monorepo.PackageType) (version.SemanticVersion, error)
+	// ReadVersion reads the version of the package at pkgPath, with file access confined to
+	// the repository at root.
+	ReadVersion(ctx context.Context, root, pkgPath string, pkgType monorepo.PackageType) (version.SemanticVersion, error)
 }
 
 // NewMonorepoAnalyzer creates a new monorepo analyzer.
@@ -298,7 +300,7 @@ func (a *MonorepoAnalyzer) analyzePackage(
 
 	// Read current version
 	if a.versionReader != nil {
-		ver, err := a.versionReader.ReadVersion(ctx, pkg.Path, result.PackageType)
+		ver, err := a.versionReader.ReadVersion(ctx, input.Workspace.RootPath, pkg.Path, result.PackageType)
 		if err == nil {
 			result.CurrentVersion = ver
 		}

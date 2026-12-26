@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"os"
 	"strings"
 )
 
@@ -196,16 +195,4 @@ func setTOMLTableValue(data []byte, table, key, value string) ([]byte, bool) {
 	}
 
 	return data, false
-}
-
-// writePreservingMode rewrites a manifest with the permissions it already had.
-//
-// A fixed 0644 would widen a manifest somebody deliberately kept private, and a release is not
-// the moment to change who can read a file.
-func writePreservingMode(path string, data []byte) error {
-	mode := os.FileMode(0o644)
-	if info, err := os.Stat(path); err == nil {
-		mode = info.Mode().Perm()
-	}
-	return os.WriteFile(path, data, mode)
 }

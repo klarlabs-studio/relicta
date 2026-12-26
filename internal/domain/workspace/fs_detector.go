@@ -218,18 +218,29 @@ func (d *FSDetector) DiscoverPackages(ctx context.Context, ws *Workspace) ([]*Pa
 		return nil, fmt.Errorf("workspace is nil")
 	}
 
+	scan, err := NewPackageScan(ws.RootPath)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = scan.Close() }()
+
+	var packages []*Package
 	switch ws.Type {
 	case WorkspaceTypeGoModule:
-		return d.discoverGoWorkspacePackages(ws)
+		packages, err = d.discoverGoWorkspacePackages(ws, scan)
 	case WorkspaceTypeNpm, WorkspaceTypeYarn, WorkspaceTypePnpm:
-		return d.discoverNpmWorkspacePackages(ws)
+		packages, err = d.discoverNpmWorkspacePackages(ws, scan)
 	case WorkspaceTypeCargo:
-		return d.discoverCargoWorkspacePackages(ws)
-	case WorkspaceTypeCustom:
-		return d.discoverPackagesByGlob(ws)
+		packages, err = d.discoverCargoWorkspacePackages(ws, scan)
 	default:
-		return d.discoverPackagesByGlob(ws)
+		packages, err = d.discoverPackagesByGlob(ws, scan)
 	}
+	if err != nil {
+		return nil, err
+	}
+	// Packages inside are returned with the error, so a caller that only lists can warn and go on;
+	// one that versions must stop (see OutsideRootError).
+	return packages, scan.Err()
 }
 
 // ValidateWorkspace checks if a workspace configuration is valid and consistent.
@@ -348,11 +359,10 @@ func (d *FSDetector) detectPackageManager(rootPath string, fallback PackageManag
 }
 
 // discoverGoWorkspacePackages discovers Go modules from go.work.
-func (d *FSDetector) discoverGoWorkspacePackages(ws *Workspace) ([]*Package, error) {
-	goWorkPath := filepath.Join(ws.RootPath, "go.work")
-	data, err := os.ReadFile(goWorkPath)
-	if err != nil {
-		return nil, fmt.Errorf("reading go.work: %w", err)
+func (d *FSDetector) discoverGoWorkspacePackages(ws *Workspace, scan *PackageScan) ([]*Package, error) {
+	data, ok := scan.ReadFile("go.work", "go.work")
+	if !ok {
+		return nil, fmt.Errorf("reading go.work in %s", ws.RootPath)
 	}
 
 	content := string(data)
@@ -398,14 +408,21 @@ func (d *FSDetector) discoverGoWorkspacePackages(ws *Workspace) ([]*Package, err
 
 	packages := make([]*Package, 0, len(uniquePaths))
 	for _, modPath := range uniquePaths {
+		if !scan.Pattern(modPath) {
+			continue
+		}
 		absModPath := filepath.Join(ws.RootPath, modPath)
+		if !scan.Dir(modPath, absModPath) {
+			continue
+		}
 
 		// Read go.mod for module name
 		goModPath := filepath.Join(absModPath, "go.mod")
 		name := filepath.Base(modPath)
 		version := ""
 
-		if goModData, err := os.ReadFile(goModPath); err == nil {
+		goModData, hasGoMod := scan.ReadFile(modPath, goModPath)
+		if hasGoMod {
 			moduleRe := regexp.MustCompile(`(?m)^module\s+(\S+)`)
 			if moduleMatches := moduleRe.FindStringSubmatch(string(goModData)); len(moduleMatches) > 1 {
 				name = moduleMatches[1]
@@ -420,7 +437,9 @@ func (d *FSDetector) discoverGoWorkspacePackages(ws *Workspace) ([]*Package, err
 		}
 
 		// Parse dependencies from go.mod require blocks
-		d.parseGoModDependencies(absModPath, pkg, uniquePaths)
+		if hasGoMod {
+			parseGoModDependencies(goModData, pkg)
+		}
 
 		packages = append(packages, pkg)
 	}
@@ -432,13 +451,7 @@ func (d *FSDetector) discoverGoWorkspacePackages(ws *Workspace) ([]*Package, err
 }
 
 // parseGoModDependencies parses go.mod for dependency information.
-func (d *FSDetector) parseGoModDependencies(modPath string, pkg *Package, workspacePaths []string) {
-	goModPath := filepath.Join(modPath, "go.mod")
-	data, err := os.ReadFile(goModPath)
-	if err != nil {
-		return
-	}
-
+func parseGoModDependencies(data []byte, pkg *Package) {
 	// Parse require directives
 	requireRe := regexp.MustCompile(`(?m)^\s*require\s+(\S+)\s+(\S+)`)
 	for _, m := range requireRe.FindAllStringSubmatch(string(data), -1) {
@@ -456,15 +469,14 @@ func (d *FSDetector) parseGoModDependencies(modPath string, pkg *Package, worksp
 }
 
 // discoverNpmWorkspacePackages discovers packages from npm/yarn/pnpm workspaces.
-func (d *FSDetector) discoverNpmWorkspacePackages(ws *Workspace) ([]*Package, error) {
+func (d *FSDetector) discoverNpmWorkspacePackages(ws *Workspace, scan *PackageScan) ([]*Package, error) {
 	var patterns []string
 
 	switch ws.Type {
 	case WorkspaceTypePnpm:
 		// Read pnpm-workspace.yaml
-		pnpmPath := filepath.Join(ws.RootPath, "pnpm-workspace.yaml")
-		data, err := os.ReadFile(pnpmPath)
-		if err == nil {
+		data, ok := scan.ReadFile("pnpm-workspace.yaml", "pnpm-workspace.yaml")
+		if ok {
 			// Simple YAML parsing for packages field
 			re := regexp.MustCompile(`(?m)^\s*-\s*['"]?([^'"#\n]+)['"]?`)
 			for _, m := range re.FindAllStringSubmatch(string(data), -1) {
@@ -473,10 +485,9 @@ func (d *FSDetector) discoverNpmWorkspacePackages(ws *Workspace) ([]*Package, er
 		}
 	default:
 		// Read package.json workspaces field
-		pkgJSONPath := filepath.Join(ws.RootPath, "package.json")
-		data, err := os.ReadFile(pkgJSONPath)
-		if err != nil {
-			return nil, fmt.Errorf("reading package.json: %w", err)
+		data, ok := scan.ReadFile("package.json", "package.json")
+		if !ok {
+			return nil, fmt.Errorf("reading package.json in %s", ws.RootPath)
 		}
 
 		var root struct {
@@ -509,6 +520,9 @@ func (d *FSDetector) discoverNpmWorkspacePackages(ws *Workspace) ([]*Package, er
 	// Glob each pattern to find package directories
 	packages := make([]*Package, 0)
 	for _, pattern := range patterns {
+		if !scan.Pattern(pattern) {
+			continue
+		}
 		globPattern := filepath.Join(ws.RootPath, pattern)
 		matches, err := filepath.Glob(globPattern)
 		if err != nil {
@@ -516,10 +530,12 @@ func (d *FSDetector) discoverNpmWorkspacePackages(ws *Workspace) ([]*Package, er
 		}
 
 		for _, match := range matches {
+			if !scan.Dir(pattern, match) {
+				continue
+			}
 			// Each match should contain a package.json
-			pkgJSONPath := filepath.Join(match, "package.json")
-			data, err := os.ReadFile(pkgJSONPath)
-			if err != nil {
+			data, ok := scan.ReadFile(pattern, filepath.Join(match, "package.json"))
+			if !ok {
 				continue
 			}
 
@@ -555,11 +571,10 @@ func (d *FSDetector) discoverNpmWorkspacePackages(ws *Workspace) ([]*Package, er
 }
 
 // discoverCargoWorkspacePackages discovers Cargo workspace members.
-func (d *FSDetector) discoverCargoWorkspacePackages(ws *Workspace) ([]*Package, error) {
-	cargoPath := filepath.Join(ws.RootPath, "Cargo.toml")
-	data, err := os.ReadFile(cargoPath)
-	if err != nil {
-		return nil, fmt.Errorf("reading Cargo.toml: %w", err)
+func (d *FSDetector) discoverCargoWorkspacePackages(ws *Workspace, scan *PackageScan) ([]*Package, error) {
+	data, ok := scan.ReadFile("Cargo.toml", "Cargo.toml")
+	if !ok {
+		return nil, fmt.Errorf("reading Cargo.toml in %s", ws.RootPath)
 	}
 
 	content := string(data)
@@ -578,6 +593,9 @@ func (d *FSDetector) discoverCargoWorkspacePackages(ws *Workspace) ([]*Package, 
 	packages := make([]*Package, 0)
 	for _, m := range memberMatches {
 		pattern := m[1]
+		if !scan.Pattern(pattern) {
+			continue
+		}
 		globPattern := filepath.Join(ws.RootPath, pattern)
 		matches, err := filepath.Glob(globPattern)
 		if err != nil {
@@ -585,9 +603,11 @@ func (d *FSDetector) discoverCargoWorkspacePackages(ws *Workspace) ([]*Package, 
 		}
 
 		for _, match := range matches {
-			memberCargoPath := filepath.Join(match, "Cargo.toml")
-			memberData, err := os.ReadFile(memberCargoPath)
-			if err != nil {
+			if !scan.Dir(pattern, match) {
+				continue
+			}
+			memberData, ok := scan.ReadFile(pattern, filepath.Join(match, "Cargo.toml"))
+			if !ok {
 				continue
 			}
 
@@ -632,7 +652,7 @@ func (d *FSDetector) discoverCargoWorkspacePackages(ws *Workspace) ([]*Package, 
 }
 
 // discoverPackagesByGlob discovers packages using glob patterns from workspace config.
-func (d *FSDetector) discoverPackagesByGlob(ws *Workspace) ([]*Package, error) {
+func (d *FSDetector) discoverPackagesByGlob(ws *Workspace, scan *PackageScan) ([]*Package, error) {
 	if len(ws.PackagePaths) == 0 {
 		// Use default patterns
 		ws.PackagePaths = []string{"packages/*", "apps/*", "libs/*"}
@@ -640,6 +660,9 @@ func (d *FSDetector) discoverPackagesByGlob(ws *Workspace) ([]*Package, error) {
 
 	packages := make([]*Package, 0)
 	for _, pattern := range ws.PackagePaths {
+		if !scan.Pattern(pattern) {
+			continue
+		}
 		globPattern := filepath.Join(ws.RootPath, pattern)
 		matches, err := filepath.Glob(globPattern)
 		if err != nil {
@@ -647,7 +670,10 @@ func (d *FSDetector) discoverPackagesByGlob(ws *Workspace) ([]*Package, error) {
 		}
 
 		for _, match := range matches {
-			info, err := os.Stat(match)
+			if !scan.Dir(pattern, match) {
+				continue
+			}
+			info, err := scan.Stat(match)
 			if err != nil || !info.IsDir() {
 				continue
 			}

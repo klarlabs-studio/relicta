@@ -37,7 +37,7 @@ func runPolicyScaffold(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("--max-rule-scenarios must be >= 0")
 	}
 
-	policies, err := loadPoliciesForTest(policyScaffoldDir, policyScaffoldFile)
+	policies, err := loadPoliciesForTest(cmd.Context(), policyScaffoldDir, policyScaffoldFile)
 	if err != nil {
 		return err
 	}

@@ -326,7 +326,7 @@ func TestCompositeVersionWriter(t *testing.T) {
 	}
 
 	ctx := context.Background()
-	ver, err := w.ReadVersion(ctx, tmpDir, monorepo.PackageTypeNPM)
+	ver, err := w.ReadVersion(ctx, tmpDir, tmpDir, monorepo.PackageTypeNPM)
 	if err != nil {
 		t.Fatalf("ReadVersion failed: %v", err)
 	}
@@ -1006,7 +1006,7 @@ func TestCompositeVersionWriter_WriteVersion(t *testing.T) {
 	t.Run("unknown type returns error", func(t *testing.T) {
 		ctx := context.Background()
 		ver, _ := version.Parse("1.0.0")
-		err := w.WriteVersion(ctx, "/tmp", monorepo.PackageType("unknown"), ver)
+		err := w.WriteVersion(ctx, "/tmp", "/tmp", monorepo.PackageType("unknown"), ver)
 		if err == nil {
 			t.Error("WriteVersion should fail for unknown type")
 		}
@@ -1016,7 +1016,7 @@ func TestCompositeVersionWriter_WriteVersion(t *testing.T) {
 func TestCompositeVersionWriter_ReadVersion_UnknownType(t *testing.T) {
 	w := NewCompositeVersionWriter()
 	ctx := context.Background()
-	_, err := w.ReadVersion(ctx, "/tmp", monorepo.PackageType("unknown"))
+	_, err := w.ReadVersion(ctx, "/tmp", "/tmp", monorepo.PackageType("unknown"))
 	if err == nil {
 		t.Error("ReadVersion should fail for unknown type")
 	}

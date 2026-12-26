@@ -3,6 +3,7 @@ package container
 
 import (
 	"context"
+	stderrors "errors"
 	"log/slog"
 	"net/http"
 	"os"
@@ -10,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/relicta-tech/relicta/v4/internal/fileutil"
 
 	analysisfactory "github.com/relicta-tech/relicta/v4/internal/analysis/factory"
 	"github.com/relicta-tech/relicta/v4/internal/analytics"
@@ -290,6 +293,11 @@ func (c *App) initInfrastructure(ctx context.Context) error {
 		// store, and that is now true of the backend as well as the path.
 		memoryStore, memErr := OpenGovernanceMemory(ctx, c.config, repoRoot)
 		switch {
+		case stderrors.Is(memErr, fileutil.ErrOutsideRepository):
+			// A path the repository names that leads out of it is refused, never downgraded
+			// to "no historical tracking": the operator would not see that state went missing.
+			return errors.ConfigWrap(memErr, "initInfrastructure",
+				"refused the governance memory store")
 		case memErr != nil && c.config.Persistence.Backend != "" &&
 			c.config.Persistence.Backend != config.BackendFile:
 			// A database the operator asked for and relicta could not open is the

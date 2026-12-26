@@ -64,10 +64,16 @@ func (w *VersionFileWriter) Apply(targets []config.VersionTarget, v version.Sema
 
 	// Phase 2: commit. Rendering is where the failures live — bad format, missing
 	// key, unparseable file — so by here the remaining risk is I/O only.
+	files, err := fileutil.OpenRootFiles(w.repoRoot)
+	if err != nil {
+		return nil, fmt.Errorf("open repository root: %w", err)
+	}
+	defer func() { _ = files.Close() }()
+
 	written := make([]string, 0, len(order))
 	for _, rel := range order {
 		p := staged[rel]
-		if err := fileutil.AtomicWriteFile(p.path, p.content, p.mode); err != nil {
+		if err := files.WriteFile(p.path, p.content, p.mode); err != nil {
 			return written, fmt.Errorf("writing %s (%d of %d files already written): %w",
 				rel, len(written), len(order), err)
 		}
@@ -156,7 +162,7 @@ func (w *VersionFileWriter) renderFrom(t config.VersionTarget, v version.Semanti
 		return nil, err
 	}
 
-	info, err := os.Stat(abs)
+	info, err := w.stat(abs)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil, fmt.Errorf("file does not exist")
@@ -167,7 +173,7 @@ func (w *VersionFileWriter) renderFrom(t config.VersionTarget, v version.Semanti
 
 	data := prior
 	if data == nil {
-		data, err = os.ReadFile(abs) //nolint:gosec // abs is confined to repoRoot by resolve
+		data, err = w.read(abs)
 		if err != nil {
 			return nil, err
 		}
@@ -221,6 +227,31 @@ func (w *VersionFileWriter) renderFrom(t config.VersionTarget, v version.Semanti
 // that escape the repository root.
 func (w *VersionFileWriter) resolve(rel string) (string, error) {
 	return resolveInRepo(w.repoRoot, rel)
+}
+
+// stat and read go through os.Root on the repository root: resolve refuses a path that leaves
+// the repository in its text, and these refuse one that leaves it through a symlink, either the
+// file itself or a directory on the way to it.
+func (w *VersionFileWriter) stat(abs string) (os.FileInfo, error) {
+	files, err := fileutil.OpenRootFiles(w.repoRoot)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = files.Close() }()
+	return files.Stat(abs)
+}
+
+func (w *VersionFileWriter) read(abs string) ([]byte, error) {
+	return readInRepo(w.repoRoot, abs)
+}
+
+func readInRepo(repoRoot, abs string) ([]byte, error) {
+	files, err := fileutil.OpenRootFiles(repoRoot)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = files.Close() }()
+	return files.ReadFile(abs)
 }
 
 // resolveInRepo turns a repo-relative path into an absolute one, refusing paths
