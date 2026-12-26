@@ -1,13 +1,12 @@
 ## relicta server
 
-Start the dashboard API server with deployment mode control
+Start the dashboard server (web UI and API)
 
 ### Synopsis
 
 Start the dashboard server with explicit control over the deployment mode.
 
-This is an enhanced alias for 'relicta serve' that adds deployment mode flags
-for separating the frontend from the backend API.
+Also available as 'relicta serve', which is an alias for this command.
 
 Modes:
   embedded  (default) Serves the embedded frontend alongside the API.
@@ -38,26 +37,27 @@ relicta server [flags]
   -a, --address string           Address to listen on (e.g., localhost:8080)
       --allowed-origins string   Comma-separated CORS allowed origins (e.g., http://localhost:5173)
   -k, --api-key string           API key for dashboard authentication
-  -h, --help                     help for server
+  -h, --help[=true|false]        help for server
       --mode string              Server mode: embedded (default) or api
-  -n, --no-auth                  Disable authentication (not recommended for production)
+  -n, --no-auth[=true|false]     Disable authentication (not recommended for production)
   -p, --port string              Port to listen on (default: 8080)
 ```
 
 ### Options inherited from parent commands
 
 ```
-      --allow-untrusted-plugins   load plugins on best-effort sandbox platforms; review 'relicta plugin sandbox-status' first
-      --ci                        CI/CD mode: auto-approve, JSON output, non-interactive
-  -c, --config string             config file (default: .relicta.yaml)
-      --dry-run                   simulate actions without making changes
-      --json                      output results as JSON
-      --log string                alias for --log-level
-      --log-level string          log level (debug, info, warn, error) (default "info")
-      --model string              AI model to use (format: provider/model, e.g., ollama/llama3.2, openai/gpt-4, anthropic/claude-sonnet-4, local/mistral)
-      --no-color                  disable colored output
-      --redact                    redact secrets and API keys from output (auto-enabled in CI mode)
-  -v, --verbose                   enable verbose output
+      --allow-untrusted-plugins[=true|false]   load plugins on best-effort sandbox platforms; review 'relicta plugin sandbox-status' first
+      --ci[=true|false]                        CI/CD mode: auto-approve, JSON output, non-interactive
+  -c, --config string                          config file (default: .relicta.yaml)
+      --dry-run[=true|false]                   simulate actions without making changes
+      --github-release[=true|false]            let the github entry create the GitHub release from this computer; without it, only CI creates it
+      --json[=true|false]                      output results as JSON
+      --log string                             alias for --log-level
+      --log-level string                       log level (debug, info, warn, error) (default "info")
+      --model string                           AI model to use (format: provider/model, e.g., ollama/llama3.2, openai/gpt-4, anthropic/claude-sonnet-4, local/mistral)
+      --no-color[=true|false]                  disable colored output
+      --redact[=true|false]                    redact secrets and API keys from output (auto-enabled in CI mode)
+  -v, --verbose[=true|false]                   enable verbose output
 ```
 
 ### SEE ALSO
