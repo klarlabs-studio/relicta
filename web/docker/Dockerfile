@@ -34,8 +34,13 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 # Take the image's packages to the branch's current fixes (the published
 # image can lag the repository), then run as non-root. This makes the build
 # depend on the day it runs: the digest pins the base image, not the
-# packages apk installs on top of it.
+# packages apk installs on top of it. The floors make the known fixes a
+# requirement (Alpine v3.24: busybox 1.37.0-r35 for CVE-2026-124747,
+# CVE-2025-60876, CVE-2026-38753, CVE-2026-38754, CVE-2026-38755,
+# CVE-2026-140044; zlib 1.4-r0 for CVE-2026-4738); the build fails if the
+# repository cannot provide them.
 RUN apk upgrade --no-cache && \
+    apk add --no-cache 'busybox>=1.37.0-r35' 'zlib>=1.4-r0' && \
     chown -R nginx:nginx /usr/share/nginx/html && \
     chown -R nginx:nginx /var/cache/nginx && \
     chown -R nginx:nginx /var/log/nginx && \
