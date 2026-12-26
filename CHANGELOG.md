@@ -61,6 +61,14 @@ to the project. Anyone can register it.
   fails; advisory mode now warns where it was silent. Before, all of them went
   ahead without the gate. `relicta plan` and `relicta policy list` warn about
   the same. Nothing changes with governance switched off.
+- **Your AI key goes only to an endpoint you chose.** When the repository's
+  own `.relicta.yaml` sets `ai.base_url` and the API key is yours (from the
+  environment, a `${VAR}` reference, or your own config), relicta stops with
+  an error instead of sending the key there. Move the endpoint to
+  `RELICTA_AI_BASE_URL` or to your own config outside the repository. A key
+  written in the repository's own file, and providers without a key
+  (Ollama), work as before. `RELICTA_AI_BASE_URL` now takes effect even when
+  no config file names `ai.base_url`.
 
 ### Security
 
@@ -71,6 +79,8 @@ to the project. Anyone can register it.
   policy folders. Discovery checks each package directory before reading it,
   and manifests, version files and changelogs are read and written through the
   repository root (Go's `os.Root`).
+- A repository's `.relicta.yaml` can no longer choose the endpoint that
+  receives the AI API key of the person or CI job running relicta.
 
 ### Added
 

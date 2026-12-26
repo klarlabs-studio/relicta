@@ -152,6 +152,10 @@ func (l *Loader) setDefaults() {
 	// AI defaults
 	l.v.SetDefault("ai.enabled", defaults.AI.Enabled)
 	l.v.SetDefault("ai.provider", defaults.AI.Provider)
+	// Known keys, so RELICTA_AI_BASE_URL and RELICTA_AI_API_KEY reach the config even when no file
+	// names them: the environment is where the operator sets the endpoint its key is sent to.
+	l.v.SetDefault("ai.base_url", defaults.AI.BaseURL)
+	l.v.SetDefault("ai.api_key", defaults.AI.APIKey)
 	l.v.SetDefault("ai.model", defaults.AI.Model)
 	l.v.SetDefault("ai.tone", defaults.AI.Tone)
 	l.v.SetDefault("ai.audience", defaults.AI.Audience)
@@ -528,7 +532,11 @@ func findConfigInAncestors() string {
 // Hooks keep working exactly as written; they simply expand at the moment they
 // run, which is also the moment whose environment they meant.
 func (l *Loader) expandEnvVars(cfg *Config) {
-	// Expand AI API key
+	// Expand AI API key and endpoint. A value taken from the environment is the operator's,
+	// whoever wrote the reference to it; the container uses that to keep the operator's key from
+	// an endpoint the repository chose.
+	cfg.AI.APIKeyFromEnvironment = strings.Contains(cfg.AI.APIKey, "$")
+	cfg.AI.BaseURLFromEnvironment = strings.Contains(cfg.AI.BaseURL, "$")
 	cfg.AI.APIKey = expandEnvVar(cfg.AI.APIKey)
 	cfg.AI.BaseURL = expandEnvVar(cfg.AI.BaseURL)
 

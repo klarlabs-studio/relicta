@@ -525,6 +525,11 @@ func (c *App) initAIService(ctx context.Context) (ai.Service, error) {
 	if requiresAPIKey && apiKey == "" {
 		return nil, errors.AI("initAIService", "API key not configured for provider: "+provider)
 	}
+	if requiresAPIKey {
+		if err := c.requireOperatorEndpointForOperatorKey(ctx); err != nil {
+			return nil, err
+		}
+	}
 
 	opts := aiServiceOptions(c.config, apiKey)
 
@@ -533,6 +538,61 @@ func (c *App) initAIService(ctx context.Context) (ai.Service, error) {
 	// which accepts context for cancellation. Lazy initialization was considered but
 	// adds complexity; eager init is acceptable since this only runs when AI is enabled.
 	return ai.NewService(opts...)
+}
+
+// requireOperatorEndpointForOperatorKey refuses an AI endpoint that the repository's own
+// .relicta.yaml sets while the key comes from the operator (the environment, an expanded
+// reference, or the operator's own config): the repository would choose where the operator's key
+// is sent. A key written literally in the repository's file goes to the repository's endpoint
+// as before.
+func (c *App) requireOperatorEndpointForOperatorKey(ctx context.Context) error {
+	aiCfg := c.config.AI
+	if aiCfg.BaseURL == "" || aiCfg.BaseURLFromEnvironment {
+		return nil
+	}
+	if !c.checkoutNames(ctx, "RELICTA_AI_BASE_URL") {
+		return nil
+	}
+	keyIsRepositorys := aiCfg.APIKey != "" && !aiCfg.APIKeyFromEnvironment &&
+		c.checkoutNames(ctx, "RELICTA_AI_API_KEY")
+	if keyIsRepositorys {
+		return nil
+	}
+	return errors.AI("initAIService", "ai.base_url is set by the repository's .relicta.yaml while "+
+		"the API key is yours (environment or your own config); relicta does not send your key to "+
+		"an endpoint the repository chose. Set the endpoint yourself in RELICTA_AI_BASE_URL or in "+
+		"your own config outside the repository")
+}
+
+// checkoutNames reports whether the checkout's own config file set the value of envKey. With a
+// repository root that is Config.RepositoryNames. Without one (no git service, or the root cannot
+// be found) a config file found directly in the working directory is the checkout's: a failed
+// lookup must not turn a refusal into a pass.
+func (c *App) checkoutNames(ctx context.Context, envKey string) bool {
+	if c.gitService != nil {
+		if root, err := c.gitService.GetRepositoryRoot(ctx); err == nil && root != "" {
+			return c.config.RepositoryNames(root, envKey)
+		}
+	}
+	if _, set := os.LookupEnv(envKey); set || c.config.SourceFile == "" {
+		return false
+	}
+	wd, err := os.Getwd()
+	if err != nil {
+		return true
+	}
+	return sameDir(filepath.Dir(c.config.SourceFile), wd)
+}
+
+// sameDir compares two directories after resolving links, falling back to the cleaned paths.
+func sameDir(a, b string) bool {
+	if ra, err := filepath.EvalSymlinks(a); err == nil {
+		a = ra
+	}
+	if rb, err := filepath.EvalSymlinks(b); err == nil {
+		b = rb
+	}
+	return filepath.Clean(a) == filepath.Clean(b)
 }
 
 // aiServiceOptions translates the AI configuration into the options the service takes.
