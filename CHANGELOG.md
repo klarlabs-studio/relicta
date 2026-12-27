@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-12-27
+
 ### ⚠️ Behavior changes
 
 - **The `github` plugin is built in.** A `plugins:` entry named `github`
@@ -58,8 +60,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   zlib) from Alpine instead of relying on `apk upgrade` on build day.
 - `relicta init` on macOS detects the project in a temporary folder (below
   `/private/var/folders`) instead of falling back to the current directory.
-  Only the system folders `/private/var/log`, `/private/var/run` and
-  `/private/var/db` stay refused.
+  Only the system folders `/private/var/log`, `/private/var/run`,
+  `/private/var/db` and `/private/var/root` stay refused.
 
 ## [4.4.0] - 2026-12-26
 
@@ -674,6 +676,7 @@ _No removed items in this release._
 - Basic plugin architecture
 - CLI interface with Cobra
 
-[Unreleased]: https://github.com/klarlabs-studio/relicta/compare/v4.4.0...HEAD
+[Unreleased]: https://github.com/klarlabs-studio/relicta/compare/v4.5.0...HEAD
+[4.5.0]: https://github.com/klarlabs-studio/relicta/releases/tag/v4.5.0
 [4.4.0]: https://github.com/klarlabs-studio/relicta/releases/tag/v4.4.0
 [0.1.0]: https://github.com/relicta-tech/relicta/releases/tag/v0.1.0
