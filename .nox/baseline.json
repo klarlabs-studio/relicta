@@ -2,2230 +2,1100 @@
   "schema_version": "1.0.0",
   "entries": [
     {
-      "fingerprint": "f7a88fbca3659a709558adfe643439d6e4e77d36d73a0222c4eb2c99ec47413a",
-      "rule_id": "AI-006",
-      "file_path": "internal/cli/eval.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "deb78b8cd809f66db8c9c39164e3baeb715bfe443fe91f1179c738ed1def6a62",
-      "rule_id": "AI-006",
-      "file_path": "internal/infrastructure/ai/evals/judge_llm.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "b74dfe1201bfc9539f903ffd08e7339242162ea6529508afbc0dde75cf0ce543",
-      "rule_id": "AI-007",
-      "file_path": "internal/cli/eval.go",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
       "fingerprint": "a63442d143aa4f8369bc83f8c7671c0043d7a0bc5388ef5d75eadef82da366ac",
       "rule_id": "AI-008",
       "file_path": "internal/cgp/attribution/detector.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "WRONG: Label naming the agent that wrote a commit, used to attribute changes; no model is loaded from it."
     },
     {
       "fingerprint": "5bd8ff9a5492b0e4fa75b0ec150825eb36bc0ef0d57fff0205be2d649986efcd",
       "rule_id": "AI-008",
       "file_path": "internal/config/schema.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "OPERATOR: Default model name in the generated configuration; the operator chooses the model, and provider model names have no hash to pin."
     },
     {
       "fingerprint": "4cc8d13515c0f3cf9f8b4f430a0f71dcdec65cb9e2226185e148533db52a547e",
       "rule_id": "AI-017",
       "file_path": "internal/config/validate_extra_test.go",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "259c584fdf64aaf01e45d8700b3534ad48d77c85fb5fbbe613ac4ad90850a0fe",
-      "rule_id": "AI-022",
-      "file_path": "internal/config/validate_extra_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "8ab3848267c20187c97731d2856a016eece2a392804869b71a66b861b4247716",
-      "rule_id": "DATA-001",
-      "file_path": "SECURITY.md",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Out-of-range value in a test that checks validation rejects it; no API call."
     },
     {
       "fingerprint": "a490120e907a6ef27d0bc21d070ddc0b249f0ec1f1d699e4aad99afe390765ef",
       "rule_id": "DATA-001",
       "file_path": "docs/internal/technical-design.md",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in documentation or a demo script."
     },
     {
       "fingerprint": "56de3df3de8bfc088732621d0ac8e2e48386d5a36e9f9d4c47b4f61609d078ca",
       "rule_id": "DATA-001",
       "file_path": "docs/recording-scripts/setup-demo-repo.sh",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "631102097676342053569622fdcbb8daf6ccaa64c977bd15e7b1aa1ced238abb",
-      "rule_id": "DATA-001",
-      "file_path": "examples/README.md",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in documentation or a demo script."
     },
     {
       "fingerprint": "4a5e97dbc0f475ea6f65235d73f2bf7ff67d145e4e1b2b39694c0322020e9667",
       "rule_id": "DATA-001",
       "file_path": "internal/application/governance/attribution_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "4a5e97dbc0f475ea6f65235d73f2bf7ff67d145e4e1b2b39694c0322020e9667",
       "rule_id": "DATA-001",
       "file_path": "internal/application/governance/attribution_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "b67721f13e2c4dc00ef30f2b53ac6b49a5e0e9cd52815850f64ef92f85c6d85b",
       "rule_id": "DATA-001",
       "file_path": "internal/application/governance/integration_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "1f568fbfa0a0fbf296c8a6a7b32dc6d2aca2745e80b02ffed02e1c5980ee322f",
       "rule_id": "DATA-001",
       "file_path": "internal/cgp/attribution/detector.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "23c6f278df6d1bade467fa00603c069513e8a60894f2d1dde42be8db47cdf05a",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cgp/attribution/detector.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "BY DESIGN: Public addresses of automation accounts (GitHub Actions and others), matched to attribute commits."
     },
     {
       "fingerprint": "3843e364b3635eaf76791ea8c1009fb1af536e66d1b8689d213317e1ccdad5fd",
       "rule_id": "DATA-001",
       "file_path": "internal/cgp/attribution/detector.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "BY DESIGN: Public addresses of automation accounts (GitHub Actions and others), matched to attribute commits."
     },
     {
       "fingerprint": "b1231beee5ff0712a06474b662c39bf05122ff5f62afe9742ea7af9c3387f83b",
       "rule_id": "DATA-001",
       "file_path": "internal/cgp/attribution/detector.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "dcfadcd8f3704c5eacedf3085c529f20a279fbb21a1f06a94556debf81263345",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cgp/attribution/detector.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "BY DESIGN: Public addresses of automation accounts (GitHub Actions and others), matched to attribute commits."
     },
     {
       "fingerprint": "10d4eeaf55602d2a4a554857e7d00ab9db8cd66f6626bdb27951e2931298354c",
       "rule_id": "DATA-001",
       "file_path": "internal/cgp/attribution/detector_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "49f6cbd311aa8da8a736727bea461dd5848f39e11b0a5e7780bfd051741822cb",
       "rule_id": "DATA-001",
       "file_path": "internal/cgp/attribution/detector_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "90694d3e79bee6ffc2872e4899a0f7dff03ede62df61ea3fba0f648bd4404745",
       "rule_id": "DATA-001",
       "file_path": "internal/cgp/attribution/detector_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "94e4b758f8d380c4f74077c4e5b14665a28b76e9445268940e7f539507ede761",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cgp/attribution/detector_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "f84592e11fba0fa35623a0dcecedd829b02eb8cec710d78cfba4a0d5999a1580",
       "rule_id": "DATA-001",
       "file_path": "internal/cgp/attribution/detector_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "d0c501f65b7b9db5e4883fe93809358639dfd7d2aec57cd91709b8b33799d965",
       "rule_id": "DATA-001",
       "file_path": "internal/cgp/policy/engine_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "8268668ca3eaac80b2890c7bfdd528d3b61616b1c1718540df52fe60782fce49",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/history_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "a073ba5b26ae8a2013909d6b6ac9507d423dec2d88866e5386eff90033c9c5b8",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/init.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "a073ba5b26ae8a2013909d6b6ac9507d423dec2d88866e5386eff90033c9c5b8",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/init.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "f6cce8e823a0ffdc25c789251e4b95c3ddaa1f2f14867c8e66cd8fca12402ca9",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/init.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "229a601c9e1c1a1fc7b7ee6271676ab26679faf1d1d0580728790068c24f450a",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/init_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "229a601c9e1c1a1fc7b7ee6271676ab26679faf1d1d0580728790068c24f450a",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/init_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "5b2f6f6d6b3a2c6d8d7fb18814dcb3ab627aff3c43c97e8127a2831d82bf0adf",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/init_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "5b2f6f6d6b3a2c6d8d7fb18814dcb3ab627aff3c43c97e8127a2831d82bf0adf",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/init_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "5b2f6f6d6b3a2c6d8d7fb18814dcb3ab627aff3c43c97e8127a2831d82bf0adf",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/init_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "c27a5651e7ec09bceb5694e9cc739c72a7d25f0a4bc433bc588fc3db6bba35a5",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/init_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "c27a5651e7ec09bceb5694e9cc739c72a7d25f0a4bc433bc588fc3db6bba35a5",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/init_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "c27a5651e7ec09bceb5694e9cc739c72a7d25f0a4bc433bc588fc3db6bba35a5",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/init_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "c27a5651e7ec09bceb5694e9cc739c72a7d25f0a4bc433bc588fc3db6bba35a5",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/init_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "a34e4ec5a5d8c53b46d509ecb8b4b3b4944b6beb99cb847180211e1c6378c33e",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/templates/builder.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "3ad69775a5ea0a806d5b1327f68f5a4142c6afd9f915c27627f38e379670d7ff",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/templates/builder_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "3ad69775a5ea0a806d5b1327f68f5a4142c6afd9f915c27627f38e379670d7ff",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cli/templates/builder_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "ee4d50f4dde3a7dd73d08dd9533063e04545d57adbdc1eda67ecf5728503b006",
-      "rule_id": "DATA-001",
-      "file_path": "internal/config/config_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "f18b78b289528cd65685c88d630c5f86cba54778122f27a0302265a51e28406e",
-      "rule_id": "DATA-001",
-      "file_path": "internal/config/config_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "f18b78b289528cd65685c88d630c5f86cba54778122f27a0302265a51e28406e",
-      "rule_id": "DATA-001",
-      "file_path": "internal/config/config_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "0dd7239dcfdf7eda8967de960620b545efa8a0a386f9e5019af648ef44c11500",
-      "rule_id": "DATA-001",
-      "file_path": "internal/config/loader_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4e68f43ece90b53b0a66bad523caca8bfb8e0043aeabd8ffaccd55ca4100994c",
-      "rule_id": "DATA-001",
-      "file_path": "internal/config/validate_helpers_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "2fd91bf88c77eedccb4db57d032fc75665f1880ea6893735a6271bd6f9058072",
       "rule_id": "DATA-001",
       "file_path": "internal/domain/release/adapters/adapters_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "2fd91bf88c77eedccb4db57d032fc75665f1880ea6893735a6271bd6f9058072",
       "rule_id": "DATA-001",
       "file_path": "internal/domain/release/adapters/adapters_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "af714749cf4b25896013727c4237eee4639cc61b29c65521f506464f6dc11f58",
       "rule_id": "DATA-001",
       "file_path": "internal/domain/sourcecontrol/commit_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "bf439af4ec416e8fd5ab09b171410f1224f670319d191fb4f7f82fe4a40442a3",
       "rule_id": "DATA-001",
       "file_path": "internal/domain/sourcecontrol/commit_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "bf439af4ec416e8fd5ab09b171410f1224f670319d191fb4f7f82fe4a40442a3",
       "rule_id": "DATA-001",
       "file_path": "internal/domain/sourcecontrol/commit_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "bf439af4ec416e8fd5ab09b171410f1224f670319d191fb4f7f82fe4a40442a3",
       "rule_id": "DATA-001",
       "file_path": "internal/domain/sourcecontrol/commit_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "bf439af4ec416e8fd5ab09b171410f1224f670319d191fb4f7f82fe4a40442a3",
       "rule_id": "DATA-001",
       "file_path": "internal/domain/sourcecontrol/commit_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "d2beaaef118045e18f6250fbcec012147795a2de50cc0fc07d8ee46bf07abd21",
       "rule_id": "DATA-001",
       "file_path": "internal/domain/sourcecontrol/commit_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "813f8bf44728e1529048a8cd00868fa8f0905b8cbb9eec364252e36a7dc1b3c9",
-      "rule_id": "DATA-001",
-      "file_path": "internal/infrastructure/git/adapter.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "0c401fef34bcdf9146fe66e3b55ff75178599a45033153b9979956f88e7806e3",
-      "rule_id": "DATA-001",
-      "file_path": "internal/infrastructure/git/adapter_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "46d259b3ab48c76c4534d9632db75eb3a6e19e34706444574011c9c5575d335e",
       "rule_id": "DATA-001",
       "file_path": "internal/infrastructure/git/adapter_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "7bd01fc93878267371f58b62432de82e7efb3ddc4b01cbc6cb7c826f9028df5c",
       "rule_id": "DATA-001",
       "file_path": "internal/infrastructure/git/adapter_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "e18e6aadc7eb91f1c270a3914b953c5419d25580c0cd09bee704f7eeb0cf477f",
       "rule_id": "DATA-001",
       "file_path": "internal/infrastructure/git/adapter_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "c6efb2872bee40eb9cfd696346ec589f45d0c453b081012a64a89e75bf68de6c",
-      "rule_id": "DATA-001",
-      "file_path": "internal/infrastructure/git/helper_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "3a00eefb280c8b2cb714d73029c19430d963786efd161675e877d393b6e668cf",
-      "rule_id": "DATA-001",
-      "file_path": "internal/mcp/server_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "3a00eefb280c8b2cb714d73029c19430d963786efd161675e877d393b6e668cf",
-      "rule_id": "DATA-001",
-      "file_path": "internal/mcp/server_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "fbf6bf762879010e8e68049187d7fa600646afabbef815de7c80a122b324dce1",
-      "rule_id": "DATA-001",
-      "file_path": "internal/mcp/server_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "fbf6bf762879010e8e68049187d7fa600646afabbef815de7c80a122b324dce1",
-      "rule_id": "DATA-001",
-      "file_path": "internal/mcp/server_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "06c57230f5ef4f7d0ffaf4780a725937844a419f932c8a5f1bb11ffd10c5f9e9",
-      "rule_id": "DATA-001",
-      "file_path": "internal/mcp/server_tools.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "507b169b3dfc9f6428a70c600c3b794d5f96fb9e6c864a916beef5b413d6666d",
-      "rule_id": "DATA-001",
-      "file_path": "internal/mcp/server_tools.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "823f57216d63cef66826f043e89f0f4bcf722a75778304826731675071dff4df",
-      "rule_id": "DATA-001",
-      "file_path": "internal/mcp/server_tools.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "ceaff424c2e559c77b198eb192d1d884fe15eccede4f1edb632b63da9ab38272",
-      "rule_id": "DATA-001",
-      "file_path": "internal/mcp/server_tools.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "d263e19d2a355ca051a1a39622701877a2ee26b6b9242480c121f82cfea0b807",
-      "rule_id": "IAC-013",
-      "file_path": "docs/security/plugin-release-workflow.yaml",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Example address in a test."
     },
     {
       "fingerprint": "f58896a7c2e83b6720ef67d5c76f68f81b9b9c8e8a6078c7ca14a0ad703f6f68",
       "rule_id": "IAC-018",
       "file_path": ".github/workflows/ci.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: Only the SARIF upload to code scanning may fail (for example on forks without permission); the scan step before it gates."
     },
     {
       "fingerprint": "0c45d28c1f5d6631cdf80b927e239333636a029e0fadb452c6c0acb90442c0b7",
       "rule_id": "IAC-018",
       "file_path": ".github/workflows/security.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "1dcc63f0706d7d80c6fbe503fc862880e16414c35fe75edcacd0f6be21b6f46f",
-      "rule_id": "IAC-123",
-      "file_path": "Dockerfile",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "3cb0974f40120543f0df690f71c1d81ba34e1efdd237fbd52c767033afb736b5",
-      "rule_id": "IAC-123",
-      "file_path": "Dockerfile",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "950950a207f915771a84bc9b1baf629aa727cf38b2bfaf0cae2458a059cff5a2",
-      "rule_id": "IAC-123",
-      "file_path": "Dockerfile",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "9fa3d34ce84f36e6b52a00d423e09989ef8521f1747db79be2e2ecb82ad5af2c",
-      "rule_id": "IAC-123",
-      "file_path": "web/docker/Dockerfile",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "ad23676a315c5546f6a8f0b30a05f5a16fe9a1628dac6e6a8f9d3a0c3ae0fbf0",
-      "rule_id": "IAC-123",
-      "file_path": "web/docker/Dockerfile",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "b5aa6a5bc8cf9431fd98bc316077b1ef5066541712d31e8d37e7ef9142c50850",
-      "rule_id": "IAC-123",
-      "file_path": "web/docker/Dockerfile",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e5049fb382823d4c18806e1001ec37c8b3e38ff051343af9cc00983562f3c88b",
-      "rule_id": "IAC-123",
-      "file_path": "web/docker/Dockerfile",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e13c3239eacb20162130bfc20e6b9ce80e1518f96ffb1a46124af723f2520484",
-      "rule_id": "IAC-124",
-      "file_path": "Dockerfile",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "254161931ad7ca76e8b437d8b79505b8a2c19f6c94d481bf59e4074390580aad",
-      "rule_id": "IAC-124",
-      "file_path": "web/docker/Dockerfile",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "a0f6ee9190fbb2d8dc65ca7b08b376fc86bde36fde9968c245201149414a3d06",
-      "rule_id": "IAC-125",
-      "file_path": "Dockerfile",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "5bc16033b57df0668724b678c77407310e656a6bb51c0528c88e29a00a88de05",
-      "rule_id": "IAC-125",
-      "file_path": "web/docker/Dockerfile",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "78200bdaae1ddeaf06d25c3489bcabaabd462feadf28657bc9e28075aef47f91",
-      "rule_id": "IAC-153",
-      "file_path": ".github/workflows/ai-eval.yaml",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: Only the SARIF upload to code scanning may fail (for example on forks without permission); the scan step before it gates."
     },
     {
       "fingerprint": "cabfdb0040ed8ac277b480ca755766cb9188e2d41125a6e445b3575a08e592e9",
       "rule_id": "IAC-153",
       "file_path": ".github/workflows/benchmark.yaml",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: CI-internal build or benchmark artifact, not a release asset; release assets get attestations in release.yaml."
     },
     {
       "fingerprint": "c0b515c66ee1e5ccfff374956b289c0e6d95b108bdf040cdc42b8c399e231268",
       "rule_id": "IAC-153",
       "file_path": ".github/workflows/ci.yaml",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e58d11154c0e2873286f80b02ff53eb4a6db8676b845703f1e34a4b6a78a085e",
-      "rule_id": "IAC-153",
-      "file_path": ".github/workflows/security.yaml",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "fbc7a2fc02c2cb647946c5e4e510ca0d3493cdaeda67e767164186400e0f6220",
-      "rule_id": "IAC-153",
-      "file_path": ".github/workflows/web-a11y.yaml",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "3349eb04b21524fd8bb06313d61323d0a56a0ef679c145e69a4133dd231f2fff",
-      "rule_id": "IAC-157",
-      "file_path": "docs/security/plugin-release-workflow.yaml",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "ee1e74c9ef09dd3d34e8e983941dcb37b98f2e48cd82b39e4b7d17027f5d9b52",
-      "rule_id": "IAC-157",
-      "file_path": "docs/security/plugin-release-workflow.yaml",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4dd5fc917bf8747a2eaf02e535ff0f70d4273a23063d4c48ce2bca61297b40cb",
-      "rule_id": "IAC-231",
-      "file_path": "docker-compose.demo.yml",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "ec31c96ba91758759c97137044a4adad433f1dad8f27ef8fcb8373104cbad11d",
-      "rule_id": "IAC-231",
-      "file_path": "docker-compose.demo.yml",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "267c5f750faa7db7005c74fa52cd9d188446cf9b65b7a52a3efd633398e22243",
-      "rule_id": "IAC-254",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "267c5f750faa7db7005c74fa52cd9d188446cf9b65b7a52a3efd633398e22243",
-      "rule_id": "IAC-254",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "267c5f750faa7db7005c74fa52cd9d188446cf9b65b7a52a3efd633398e22243",
-      "rule_id": "IAC-254",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "267c5f750faa7db7005c74fa52cd9d188446cf9b65b7a52a3efd633398e22243",
-      "rule_id": "IAC-254",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "267c5f750faa7db7005c74fa52cd9d188446cf9b65b7a52a3efd633398e22243",
-      "rule_id": "IAC-254",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "267c5f750faa7db7005c74fa52cd9d188446cf9b65b7a52a3efd633398e22243",
-      "rule_id": "IAC-254",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "8d7e584a1233def4dbc812e01382a34d42f85e9ef9e27ac3e0701b687d55b9d5",
-      "rule_id": "IAC-254",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "8d7e584a1233def4dbc812e01382a34d42f85e9ef9e27ac3e0701b687d55b9d5",
-      "rule_id": "IAC-254",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "8d7e584a1233def4dbc812e01382a34d42f85e9ef9e27ac3e0701b687d55b9d5",
-      "rule_id": "IAC-254",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "8d7e584a1233def4dbc812e01382a34d42f85e9ef9e27ac3e0701b687d55b9d5",
-      "rule_id": "IAC-254",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: CI-internal build or benchmark artifact, not a release asset; release assets get attestations in release.yaml."
     },
     {
       "fingerprint": "8d994817ada3efe909b255a87fbf7155e1e1421f817f20558717078e8553360f",
       "rule_id": "IAC-306",
       "file_path": ".github/workflows/release.yaml",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "BY DESIGN: Keyless signing of release assets with Sigstore needs the OIDC token."
     },
     {
       "fingerprint": "36ee65c7e4adf15fbd851d304c0962d024c9e4bdd2db9b7ec5b55fae8d9432b4",
       "rule_id": "IAC-306",
       "file_path": "docs/security/plugin-release-workflow.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "BY DESIGN: Example release workflow for plugin authors; keyless signing needs the OIDC token."
     },
     {
       "fingerprint": "1faa00595320815f1293190ce8482f7dbefde389bb8b4d9f5668eb98fc664159",
       "rule_id": "IAC-308",
       "file_path": ".github/workflows/benchmark.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: Manual trigger of a workflow that holds no release secrets."
     },
     {
       "fingerprint": "b1a7fe533ffe90aea88c4ab6991d02806e7d095bd73d1efadf95ca340356ab03",
       "rule_id": "IAC-308",
       "file_path": ".github/workflows/release.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: The release job runs only on refs/tags/v* (#461); dispatching it on a tag needs the same write access as pushing the tag."
     },
     {
       "fingerprint": "6bfecb7123a347ec5f28b38f2cc9e633d0e6ec3b661e093aeaa5e7173f0272a5",
       "rule_id": "IAC-308",
       "file_path": ".github/workflows/security.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: Manual trigger of a workflow that holds no release secrets."
     },
     {
       "fingerprint": "e64b57eb90e2c5f2a3a5237b664d71662e06ae0a3da992a0aec99d59c12b269b",
       "rule_id": "IAC-308",
       "file_path": ".github/workflows/skill-quality.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: Manual trigger of a workflow that holds no release secrets."
     },
     {
       "fingerprint": "9c2e3eb43c9fd65c282d5106afe206aadd942dfc12968c2bfd35fbb4d4ce851a",
       "rule_id": "IAC-308",
       "file_path": ".github/workflows/test-action.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: Manual trigger of a workflow that holds no release secrets."
     },
     {
       "fingerprint": "e9c2113c56351b416cf66ef6dd11562e83af0795277b242d4a87b3d342566d21",
       "rule_id": "IAC-309",
       "file_path": ".github/workflows/ai-eval.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: Intended: a newer push to the same ref makes the older run moot."
     },
     {
       "fingerprint": "d43ae192e8b37ece985b1d56347c05e959aec0974bc71e493d40eb95cf48b8b9",
       "rule_id": "IAC-309",
       "file_path": ".github/workflows/benchmark.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: Intended: a newer push to the same ref makes the older run moot."
     },
     {
       "fingerprint": "327f9db47e1d2ce929fd5e94ff738919c6d509086bd3b77f57d0836971937b97",
       "rule_id": "IAC-309",
       "file_path": ".github/workflows/ci.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: Intended: a newer push to the same ref makes the older run moot."
     },
     {
       "fingerprint": "c808542e597ec10ff330e760dc50067cf4c01f02ed4e89551e66f8c49c852de6",
       "rule_id": "IAC-309",
       "file_path": ".github/workflows/docker.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: Intended: a newer push to the same ref makes the older run moot."
     },
     {
       "fingerprint": "3e45c739092477d8e1d2d326e6a6a5efba45339e4e725ec7a1662308b34fc300",
       "rule_id": "IAC-309",
       "file_path": ".github/workflows/security.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: Intended: a newer push to the same ref makes the older run moot."
     },
     {
       "fingerprint": "d10fc4cd837ce77134f47a29fd031dd6ca132624e83f3e45ffb408f7b5d1e3e1",
       "rule_id": "IAC-309",
       "file_path": ".github/workflows/skill-quality.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: Intended: a newer push to the same ref makes the older run moot."
     },
     {
       "fingerprint": "fc76bef918b276338f17c61b8a3bd901af5dd3efb27b78d9a15b18f1025c634f",
       "rule_id": "IAC-309",
       "file_path": ".github/workflows/web-a11y.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "ACCEPT: Intended: a newer push to the same ref makes the older run moot."
     },
     {
       "fingerprint": "91e5681eb16b778c7f7c81506234994405589ed229b123df404f25d921c90be9",
       "rule_id": "IAC-314",
       "file_path": ".github/workflows/release.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "BY DESIGN: The release job creates the GitHub release and uploads its assets."
     },
     {
       "fingerprint": "6a31e35c3450c4601d5277ac770827e174e8f7d0c392ce0d5798c2d7daccd531",
       "rule_id": "IAC-314",
       "file_path": "docs/security/plugin-release-workflow.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "BY DESIGN: Example release workflow for plugin authors; it creates the release."
     },
     {
       "fingerprint": "951a3517dbaa9e29fa19c3f723411e187eec5ad001a6e62fa8e1741b71cb83e3",
       "rule_id": "IAC-315",
       "file_path": ".github/workflows/docker.yaml",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "89bf04183b001fba7c718e2418a4ebb1b5107fc9c46c1575751cd2ad50b53c9d",
-      "rule_id": "IAC-315",
-      "file_path": ".github/workflows/release.yaml",
-      "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "3a1f744ab38b9a7b66ea312497a7282ba1f55ff2e13b4d5f36c52a971d71a6c5",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4d69258465e33cdb1a175891c1429ad0ffddaacf921c0e37c336392c5c99f9cf",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4d69258465e33cdb1a175891c1429ad0ffddaacf921c0e37c336392c5c99f9cf",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4d69258465e33cdb1a175891c1429ad0ffddaacf921c0e37c336392c5c99f9cf",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4d69258465e33cdb1a175891c1429ad0ffddaacf921c0e37c336392c5c99f9cf",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4d69258465e33cdb1a175891c1429ad0ffddaacf921c0e37c336392c5c99f9cf",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4d69258465e33cdb1a175891c1429ad0ffddaacf921c0e37c336392c5c99f9cf",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "77998f00aa7c18b284d45e2bd4887b6b3e78848576d83945e504f7caecbaff79",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "95f3cf6eaf05f1dbfed2d06557284b4a774eab51d131fcf6be5da574586a5116",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "b0eea6cb02a3d5520d47217ced203546ead86a9004f8768adc9fac8449c1781d",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "d9388c650d8ea0050495bad72af018e9393d2743b46bbc825e25689524b6b19a",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "d9388c650d8ea0050495bad72af018e9393d2743b46bbc825e25689524b6b19a",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "d9388c650d8ea0050495bad72af018e9393d2743b46bbc825e25689524b6b19a",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "d9388c650d8ea0050495bad72af018e9393d2743b46bbc825e25689524b6b19a",
-      "rule_id": "IAC-351",
-      "file_path": "plugins/registry.yaml",
-      "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "BY DESIGN: Pushes the container image to GHCR."
     },
     {
       "fingerprint": "33e15fcf581396945d4307dc3a2cc52c4b7fd7ca3cec8e83b5eb15380c6f9526",
       "rule_id": "SEC-001",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: AWS's published example access key in a masking test; not a credential."
     },
     {
       "fingerprint": "13dda49a4a1c3fd3b8b3183967b616f1195cd74565795c928c8174f33832c9aa",
       "rule_id": "SEC-003",
       "file_path": "internal/errors/errors_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "13dda49a4a1c3fd3b8b3183967b616f1195cd74565795c928c8174f33832c9aa",
       "rule_id": "SEC-003",
       "file_path": "internal/errors/errors_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "13dda49a4a1c3fd3b8b3183967b616f1195cd74565795c928c8174f33832c9aa",
       "rule_id": "SEC-003",
       "file_path": "internal/errors/errors_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "d4c8f6a80ac99efdd7d4f1fec0bbf26375825b3d8231a64d3510d45776f83d58",
       "rule_id": "SEC-003",
       "file_path": "internal/errors/errors_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "57bb7483a451fc33ecdd70afd4d6148e2724663a420edb5798a6dbc35309de25",
       "rule_id": "SEC-003",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "4b12775dbe04874b9f14f254c42c5822330f9688e65e4f5f8a613c5d3ad25048",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "5170fdc481a1dbf6adf535a7638ed5751d4035685ce7634acd338920f1615de0",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "71e00669199cf24746d35993a0f8c2a9cc0cac8b0c732616fa82de7f1cb99fd8",
       "rule_id": "SEC-007",
       "file_path": "internal/infrastructure/ai/gemini_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "32b0c63803f2a2b3105c8b6db89c7f058e5b44db39b421d75434a3815dd3f77a",
       "rule_id": "SEC-018",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "2951c116a1697bdf3a7e7027eb8a87a3853595f59b6b8ea51e7c40fe18e61a48",
       "rule_id": "SEC-027",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "48cc73319629c432bcc4880144618b30d848f640f45839c85b1c3d50a8d12085",
       "rule_id": "SEC-073",
       "file_path": "internal/infrastructure/persistence/postgres/testcontainer_test.go",
       "severity": "critical",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "cfa8300a12f6f4073842626897e586d6a0854cf4263dfef55d7bfb7d55fbebdc",
-      "rule_id": "SEC-080",
-      "file_path": "internal/cli/templates/data/opensource-python.yaml.tmpl",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Deliberately invalid connection string to a closed local port, testing the error path; no database."
     },
     {
       "fingerprint": "275c0c97db7cdf4160be3559f1bd74fadf73b0b2d602dc88896233b060d2ddeb",
       "rule_id": "SEC-080",
       "file_path": "internal/httpserver/handlers/auth_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Password value in a handler test; not a credential."
     },
     {
       "fingerprint": "a7f36011ec3c21704f32784abd8836388109929d13102cdfa0c06c67b8fe8472",
       "rule_id": "SEC-080",
       "file_path": "internal/httpserver/handlers/auth_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Password value in a handler test; not a credential."
     },
     {
       "fingerprint": "a7f36011ec3c21704f32784abd8836388109929d13102cdfa0c06c67b8fe8472",
       "rule_id": "SEC-080",
       "file_path": "internal/httpserver/handlers/auth_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Password value in a handler test; not a credential."
     },
     {
       "fingerprint": "55cccf0a0de7d719129cc7207e16ee96f23220e5b4ef2d702f6935164f4a0e68",
       "rule_id": "SEC-082",
       "file_path": "internal/errors/errors_test.go",
       "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "49bc6d1d18dc81f21f4682804590dcf5679182146dcafdfa55d6724d5d556a81",
-      "rule_id": "SEC-161",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "49bc6d1d18dc81f21f4682804590dcf5679182146dcafdfa55d6724d5d556a81",
-      "rule_id": "SEC-161",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "49bc6d1d18dc81f21f4682804590dcf5679182146dcafdfa55d6724d5d556a81",
-      "rule_id": "SEC-161",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "49bc6d1d18dc81f21f4682804590dcf5679182146dcafdfa55d6724d5d556a81",
-      "rule_id": "SEC-161",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "49bc6d1d18dc81f21f4682804590dcf5679182146dcafdfa55d6724d5d556a81",
-      "rule_id": "SEC-161",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "49bc6d1d18dc81f21f4682804590dcf5679182146dcafdfa55d6724d5d556a81",
-      "rule_id": "SEC-161",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "49bc6d1d18dc81f21f4682804590dcf5679182146dcafdfa55d6724d5d556a81",
-      "rule_id": "SEC-161",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "abdffc4f8ed7a3b227c9e44f04642b281a42bb5204f6ec69a1184eb3dad61224",
-      "rule_id": "SEC-161",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "abdffc4f8ed7a3b227c9e44f04642b281a42bb5204f6ec69a1184eb3dad61224",
-      "rule_id": "SEC-161",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "abdffc4f8ed7a3b227c9e44f04642b281a42bb5204f6ec69a1184eb3dad61224",
-      "rule_id": "SEC-161",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "abdffc4f8ed7a3b227c9e44f04642b281a42bb5204f6ec69a1184eb3dad61224",
-      "rule_id": "SEC-161",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e9a347d4bab6b24c18ff755493541983737f8f36ccb76eb162dcb1d7b735d116",
-      "rule_id": "SEC-161",
-      "file_path": "internal/infrastructure/ai/gemini_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "161f57cdce9a75612199a6e54e644b3fcbac4b0e48359637b8aa56690b309774",
-      "rule_id": "SEC-161",
-      "file_path": "internal/infrastructure/ai/openai_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "defaf7652c2e9febc321040f372b7eccc762fb76fffe67b9cde564dc7c801305",
-      "rule_id": "SEC-161",
-      "file_path": "internal/infrastructure/ai/openai_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "218733cfcb1392c1166d56087a06264516048a7ad606b5eef263cd9434e75017",
-      "rule_id": "SEC-161",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "218733cfcb1392c1166d56087a06264516048a7ad606b5eef263cd9434e75017",
-      "rule_id": "SEC-161",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "218733cfcb1392c1166d56087a06264516048a7ad606b5eef263cd9434e75017",
-      "rule_id": "SEC-161",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "218733cfcb1392c1166d56087a06264516048a7ad606b5eef263cd9434e75017",
-      "rule_id": "SEC-161",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "5e02731fb8c3425adb86b22d3e93838ad5c7a682455286136adfe8034eb42b3c",
-      "rule_id": "SEC-161",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e58bd44c6a255bffff0970c03dc51077e885aebf1478b213936a159b62b1727a",
-      "rule_id": "SEC-161",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e58bd44c6a255bffff0970c03dc51077e885aebf1478b213936a159b62b1727a",
-      "rule_id": "SEC-161",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e58bd44c6a255bffff0970c03dc51077e885aebf1478b213936a159b62b1727a",
-      "rule_id": "SEC-161",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e58bd44c6a255bffff0970c03dc51077e885aebf1478b213936a159b62b1727a",
-      "rule_id": "SEC-161",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e58bd44c6a255bffff0970c03dc51077e885aebf1478b213936a159b62b1727a",
-      "rule_id": "SEC-161",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e58bd44c6a255bffff0970c03dc51077e885aebf1478b213936a159b62b1727a",
-      "rule_id": "SEC-161",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e58bd44c6a255bffff0970c03dc51077e885aebf1478b213936a159b62b1727a",
-      "rule_id": "SEC-161",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "a2862969fc8f93080a784c23cc05605cb0be0c2cd5957d46d736ffa89bb1f55d",
-      "rule_id": "SEC-162",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "a2862969fc8f93080a784c23cc05605cb0be0c2cd5957d46d736ffa89bb1f55d",
-      "rule_id": "SEC-162",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "a2862969fc8f93080a784c23cc05605cb0be0c2cd5957d46d736ffa89bb1f55d",
-      "rule_id": "SEC-162",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "a2862969fc8f93080a784c23cc05605cb0be0c2cd5957d46d736ffa89bb1f55d",
-      "rule_id": "SEC-162",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "cce6a9cb7a51d2becb60b277f94c600bca31db89f69dde79f5136a6c79a50c56",
-      "rule_id": "SEC-162",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "cce6a9cb7a51d2becb60b277f94c600bca31db89f69dde79f5136a6c79a50c56",
-      "rule_id": "SEC-162",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4b443333b4030b410a35e46b6e7c001f2203977722ce9aa53817289379908b1e",
-      "rule_id": "SEC-162",
-      "file_path": "internal/infrastructure/ai/openai_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "518b4d4b233ee0bb4026fa226de81b42a92ef5364c76ad1faab789cb08a21864",
-      "rule_id": "SEC-162",
-      "file_path": "internal/infrastructure/ai/openai_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "8744d5b310680b49810bf38aa4fbe15855caf70d9ea0bbadd2f3cee934291afa",
-      "rule_id": "SEC-162",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "8744d5b310680b49810bf38aa4fbe15855caf70d9ea0bbadd2f3cee934291afa",
-      "rule_id": "SEC-162",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "8744d5b310680b49810bf38aa4fbe15855caf70d9ea0bbadd2f3cee934291afa",
-      "rule_id": "SEC-162",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "8744d5b310680b49810bf38aa4fbe15855caf70d9ea0bbadd2f3cee934291afa",
-      "rule_id": "SEC-162",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "8744d5b310680b49810bf38aa4fbe15855caf70d9ea0bbadd2f3cee934291afa",
-      "rule_id": "SEC-162",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "8744d5b310680b49810bf38aa4fbe15855caf70d9ea0bbadd2f3cee934291afa",
-      "rule_id": "SEC-162",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e49f1d537fa54c919d816410343491b681b077c42ed7d68af5d1f53fac59d9f6",
-      "rule_id": "SEC-162",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e49f1d537fa54c919d816410343491b681b077c42ed7d68af5d1f53fac59d9f6",
-      "rule_id": "SEC-162",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e49f1d537fa54c919d816410343491b681b077c42ed7d68af5d1f53fac59d9f6",
-      "rule_id": "SEC-162",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e49f1d537fa54c919d816410343491b681b077c42ed7d68af5d1f53fac59d9f6",
-      "rule_id": "SEC-162",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "fbff8ed1f2930de06ebbbf842458556afde919ec50fab5f800b94f5c02375d43",
-      "rule_id": "SEC-162",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4e862f5541901d31dee27fff9a408c61730fb7c6d5fe9de8611f499fc36c0371",
-      "rule_id": "SEC-163",
-      "file_path": ".github/workflows/ai-eval.yaml",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "2bdf9e23ce1e3c900abf4727bb52fdb9bc98c465405df57ae9a1b53cc041b40f",
-      "rule_id": "SEC-163",
-      "file_path": "internal/application/versioning/version_files_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "2bdf9e23ce1e3c900abf4727bb52fdb9bc98c465405df57ae9a1b53cc041b40f",
-      "rule_id": "SEC-163",
-      "file_path": "internal/application/versioning/version_files_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "7dc50e5f475abc05e2f9cf3a0c7be7aaae1c2083c08ba7ac0ea0123bfb944ab2",
-      "rule_id": "SEC-163",
-      "file_path": "internal/application/versioning/version_files_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "7dc50e5f475abc05e2f9cf3a0c7be7aaae1c2083c08ba7ac0ea0123bfb944ab2",
-      "rule_id": "SEC-163",
-      "file_path": "internal/application/versioning/version_files_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "7dc50e5f475abc05e2f9cf3a0c7be7aaae1c2083c08ba7ac0ea0123bfb944ab2",
-      "rule_id": "SEC-163",
-      "file_path": "internal/application/versioning/version_files_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "bd86d683a7ad080a1b989672a1e7301aae60ebf3c034310018356a8188207c06",
-      "rule_id": "SEC-163",
-      "file_path": "internal/cli/serve.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "38c14f4c2ada29d829e6c38679ef90d979990d6aa5b866873363b3fe33897187",
-      "rule_id": "SEC-163",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "38c14f4c2ada29d829e6c38679ef90d979990d6aa5b866873363b3fe33897187",
-      "rule_id": "SEC-163",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "38c14f4c2ada29d829e6c38679ef90d979990d6aa5b866873363b3fe33897187",
-      "rule_id": "SEC-163",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "38c14f4c2ada29d829e6c38679ef90d979990d6aa5b866873363b3fe33897187",
-      "rule_id": "SEC-163",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "ce73e0fc4e674deaae18c99e8fbd3c9f35459ba3d59533081ac0c07cfd1be918",
-      "rule_id": "SEC-163",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "ce73e0fc4e674deaae18c99e8fbd3c9f35459ba3d59533081ac0c07cfd1be918",
-      "rule_id": "SEC-163",
-      "file_path": "internal/errors/errors_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "c984b3a7fdc36978aa025bdddbe933201e0327fc974baebd5716d3a09e7294cf",
-      "rule_id": "SEC-163",
-      "file_path": "internal/httpserver/middleware/middleware_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "c984b3a7fdc36978aa025bdddbe933201e0327fc974baebd5716d3a09e7294cf",
-      "rule_id": "SEC-163",
-      "file_path": "internal/httpserver/middleware/middleware_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "768ee1a117ffe5cb04548681b372bc14ae222b1bbcc0b0decc395b0e4d50e1ff",
-      "rule_id": "SEC-163",
-      "file_path": "internal/httpserver/server_mode_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "2fd1dcaf7467f464739432fabb23e5d69a6fc9ca7695053536b6879a26b79e32",
-      "rule_id": "SEC-163",
-      "file_path": "internal/httpserver/server_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "2fd1dcaf7467f464739432fabb23e5d69a6fc9ca7695053536b6879a26b79e32",
-      "rule_id": "SEC-163",
-      "file_path": "internal/httpserver/server_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "edd0dc24588cc77d0f16d4aaa0ed35da0ebc6e9a9c17066a1544fde326a58cb6",
-      "rule_id": "SEC-163",
-      "file_path": "internal/infrastructure/ai/gemini_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "facb09c7558f991cb6e9137b7a90c11305bc668c3fd22e478d7a51d45e06aa17",
-      "rule_id": "SEC-163",
-      "file_path": "internal/infrastructure/ai/gemini_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "ceba3043e4b40f1b5fb6adb93157c1bc10ff1357ada19b74ac2a03225ab51683",
-      "rule_id": "SEC-163",
-      "file_path": "internal/infrastructure/ai/openai_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e3d6616de7944c6a93aea43b09716b0e3e90918c3e5ef3b8431d20177dba3666",
-      "rule_id": "SEC-163",
-      "file_path": "internal/infrastructure/ai/openai_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "cdf7b2569ac3ab8c60edeb7b3cf86a227d06ac5a19432f5eda656cb75f3f5c34",
-      "rule_id": "SEC-163",
-      "file_path": "internal/infrastructure/ai/service_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "dec12af63ebddeebdcb9db7ddbf7030f1097205a8a680f18b5f7c69699801522",
-      "rule_id": "SEC-163",
-      "file_path": "internal/infrastructure/ai/service_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "ea2cd733e44fb8965d6a8c5a2fc975cb42e9778456aae50fc0083f98fabed5f5",
-      "rule_id": "SEC-163",
-      "file_path": "internal/mcp/adapters.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4c182a0f8be5beff48b79ff64a01491a6f52537285de49976293812218301f69",
-      "rule_id": "SEC-163",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4c182a0f8be5beff48b79ff64a01491a6f52537285de49976293812218301f69",
-      "rule_id": "SEC-163",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4c182a0f8be5beff48b79ff64a01491a6f52537285de49976293812218301f69",
-      "rule_id": "SEC-163",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4c182a0f8be5beff48b79ff64a01491a6f52537285de49976293812218301f69",
-      "rule_id": "SEC-163",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e9e3da76502b3376470f37040186192edc7f550f8a9e8cfa6095a75dda70631d",
-      "rule_id": "SEC-163",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e9e3da76502b3376470f37040186192edc7f550f8a9e8cfa6095a75dda70631d",
-      "rule_id": "SEC-163",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e9e3da76502b3376470f37040186192edc7f550f8a9e8cfa6095a75dda70631d",
-      "rule_id": "SEC-163",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e9e3da76502b3376470f37040186192edc7f550f8a9e8cfa6095a75dda70631d",
-      "rule_id": "SEC-163",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e9e3da76502b3376470f37040186192edc7f550f8a9e8cfa6095a75dda70631d",
-      "rule_id": "SEC-163",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e9e3da76502b3376470f37040186192edc7f550f8a9e8cfa6095a75dda70631d",
-      "rule_id": "SEC-163",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "efb05994ec21fffd70a6cb4c05c66c6acc07f461e793612efa512773ae6abcd4",
-      "rule_id": "SEC-163",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "ddebf7f3bf9e5632661ac7eadd2e95a1149eb64b8eeb6c01ad045291100f93f3",
-      "rule_id": "SEC-437",
-      "file_path": "internal/security/masker_test.go",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "8fa779335a549bfb153344ffc9e7434ef7654b7bafb1af1af47b9a72415d2e00",
-      "rule_id": "SEC-505",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "a9d67467f0610c570a6a5be32864f50fd6856b174e10ffd17b2b558c3fd0a268",
-      "rule_id": "SEC-505",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "d0171ad2439ca301e28cc7283f30ca908c30e693e60ee8009be04688477f7244",
-      "rule_id": "SEC-505",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "f122ca175f8d241c34ef57f40de5fae0f725c690f8f4d7b95efe5cea01913cbc",
-      "rule_id": "SEC-505",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "0ee6ea66a26c7737cc8bfcd890599ea2e89cfeea518b8970cf597293f99175c3",
-      "rule_id": "SEC-506",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "5e696fda3b9b9c78761a3338da5a2da3613e406a50e655041f0f12ade8269ee7",
-      "rule_id": "SEC-506",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "6e04a826568d317f94bfe2b53de05ff8f98fec1a850f66c66ee21438321e5bb3",
-      "rule_id": "SEC-506",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "992d1b0c07f3b0134800138c4d4a33f1fb2c67210ed5a6e63ff135b06f8d08a4",
-      "rule_id": "SEC-506",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "a4eade018d31f25805a679114963fa87223b63ed922728a0330de36e5b391079",
-      "rule_id": "SEC-506",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "b60ea0ab86d312619c996661ebedba26007c8463fe58e3db58567919fa09557c",
-      "rule_id": "SEC-506",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "b62606db59f35d3f7968baeb71775f2a3f35ebaa2466001e58abe9d33e9d46f9",
-      "rule_id": "SEC-506",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Fake credential-shaped value in a test of masking or redaction; not a credential."
     },
     {
       "fingerprint": "1f0d3f874d922932f63669287032c3e08305ce607422eea1814a19f54a9cfc62",
       "rule_id": "SEC-508",
       "file_path": "internal/security/masker_test.go",
       "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "435611498e383f89957a89b0570cf3cc0c050fa1b4ff088f0d96cf2f11312609",
-      "rule_id": "SEC-546",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "4c6af6eba892df6e6007d000e317f459b487fb0e3cbb649861f7e981f91fa6a2",
-      "rule_id": "SEC-546",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "68749fbeac3eeee84a8939b473ae5aa897c1c733fad3b9757169acd9e22e62a9",
-      "rule_id": "SEC-546",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "840d91eaff294b70ae2bcde7f6a04de87fa83777ebafbc20628bb7294681b16e",
-      "rule_id": "SEC-546",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "b52513182c7af015ff3443941f5e279c15d6f9000d4d2e41ae3443fbc6d30028",
-      "rule_id": "SEC-546",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "c0e032f4ee539547d537cfc66c9e389f734cc3ca3d8b9b96db298349cbc36e1a",
-      "rule_id": "SEC-546",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "c924a17434af8401b2482ddfb261fa6cdeca6f20657bee72cb2e42f6479d228d",
-      "rule_id": "SEC-546",
-      "file_path": "plugins/index.json",
-      "severity": "high",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "9be3e1501ef9acf1ab293bf9ef0080735034accf6848d70ccd9da966aba82134",
-      "rule_id": "SLOP-001",
-      "file_path": "app/src/apps/approval.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e98c9f607aba8b00b4a0fd44775aafe0a88d811b256b622624093cb7f69cad72",
-      "rule_id": "SLOP-001",
-      "file_path": "app/src/apps/approval.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "18213b998dea022828fee0438bea73113db355beb87680c05c137215978cc02e",
-      "rule_id": "SLOP-001",
-      "file_path": "app/src/apps/blast.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "511023e251a42eea68b58f3356c65b799b5cfc32c54411e83591a2fa2e78aefa",
-      "rule_id": "SLOP-001",
-      "file_path": "app/src/apps/blast.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "330d944f40067ef038241eb73cdb96a3fd80a620e6145370cf8daef3e4c8e380",
-      "rule_id": "SLOP-001",
-      "file_path": "app/src/apps/commits.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "c728511e2dcc53fab1df5d78da9851894cbec58ba4d2f69a53aa610d0f42620e",
-      "rule_id": "SLOP-001",
-      "file_path": "app/src/apps/commits.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "27a0f536f29ae88a98912babd0cb18eeda957dfc4fc965193d77e66082ac7569",
-      "rule_id": "SLOP-001",
-      "file_path": "app/src/apps/pipeline.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "bd820a45496897308a15b1bf838f7758fe40614a03a29a6eb88708b6dd72867a",
-      "rule_id": "SLOP-001",
-      "file_path": "app/src/apps/pipeline.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "3c6f594dbbf03889208da6ab5de4bb89147ac32aa85846c55c9ef1fe04f6cb78",
-      "rule_id": "SLOP-001",
-      "file_path": "app/src/apps/risk.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "43dcc45ced99199bbdf139f3532ba3e12859ab09e3639c928312fc97d1877a11",
-      "rule_id": "SLOP-001",
-      "file_path": "app/src/apps/risk.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "093a6e4515e8637f94f7c21af228bdc672df4c6e640bad9631a46ac8a5d51d99",
-      "rule_id": "SLOP-001",
-      "file_path": "app/src/apps/status.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e7efbbfe60094a167b2d571b4469be606a347358ffe4860b540e3f7d553683b8",
-      "rule_id": "SLOP-001",
-      "file_path": "app/src/apps/status.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "e6763f0cf04571fe4ba2a9a955c270ce229680bc141d644af76ff539f3b29931",
-      "rule_id": "SLOP-001",
-      "file_path": "web/src/api/client.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "677c7cea89af8f05ddcdc93e01039f74bacf6dc7c69ad68be3c6982d7ea06d4f",
-      "rule_id": "SLOP-001",
-      "file_path": "web/src/api/websocket.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "c0e6e7dc1e0dfa318ace6f822a21a937e3a9eb69ddc39feb674837acb70b49fc",
-      "rule_id": "SLOP-001",
-      "file_path": "web/src/router/index.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "0eac5dcba054cb6148cc12e3d5a979108f706abc789fb61d3cd3fabc8cedb0ed",
-      "rule_id": "SLOP-001",
-      "file_path": "web/src/stores/releases.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "b3fc84a0d2e21daa72baf74bc645f1ae4f900c9c9e2d94854f417d1821568524",
-      "rule_id": "SLOP-001",
-      "file_path": "web/src/stores/releases.ts",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: AWS's published example access key in a masking test; not a credential."
     },
     {
       "fingerprint": "264d6d9f863a68c1b37375c0d33c4a583c38a0361beed197a2fd1ba12637ffac",
       "rule_id": "TAINT-007",
       "file_path": "internal/security/oidc/oidc_test.go",
       "severity": "low",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-08-08T09:01:35.852329Z",
+      "reason": "FIXTURE: Test-only mock identity provider that echoes the client's redirect_uri; never served."
     },
     {
-      "fingerprint": "3a426f957431089b2582e79f030e4320d98b7097518bd4045248de5f78e29a57",
+      "fingerprint": "2db9ae7f2fdfabc97aab8a55a5d9b32e46076eecda7d1595a62b43d738f2419a",
+      "rule_id": "CMDI-001",
+      "file_path": "internal/cli/release_hooks.go",
+      "severity": "medium",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "BY DESIGN: Runs the hook command the operator configured, through sh -c by design. Relicta runs the hooks a repository configures; README and SECURITY.md say not to run it on a checkout you do not trust."
+    },
+    {
+      "fingerprint": "7e7c747cfb4cb5024e6414448a47a557c232765379bf56b30e6ba7281a8192cd",
+      "rule_id": "IAC-155",
+      "file_path": ".github/workflows/benchmark.yaml",
+      "severity": "medium",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "ACCEPT: Manual trigger of a workflow that holds no release secrets."
+    },
+    {
+      "fingerprint": "d6f72dcf6d891f47df645927f35f109e85137f830900b37b41c1a6f77bb68f41",
+      "rule_id": "IAC-155",
+      "file_path": ".github/workflows/release.yaml",
+      "severity": "medium",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "ACCEPT: The release job runs only on refs/tags/v* (#461); dispatching it on a tag needs the same write access as pushing the tag. An approval environment is a separate owner decision."
+    },
+    {
+      "fingerprint": "c8133651435b0cb4119bbfc5ceaae2aef340789a55e79cadf7bf1a57f110adeb",
+      "rule_id": "IAC-155",
+      "file_path": ".github/workflows/security.yaml",
+      "severity": "medium",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "ACCEPT: Manual trigger of a workflow that holds no release secrets."
+    },
+    {
+      "fingerprint": "7e1f06a07405bee7f50bd0b4739169ceaffd3a132453835b45096972f68fab25",
+      "rule_id": "IAC-155",
+      "file_path": ".github/workflows/skill-quality.yaml",
+      "severity": "medium",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "ACCEPT: Manual trigger of a workflow that holds no release secrets."
+    },
+    {
+      "fingerprint": "08bb09c84f5b91f0c5aef501953fa6e42604e2f644fb0c18a33b44510068d9a0",
+      "rule_id": "IAC-155",
+      "file_path": ".github/workflows/test-action.yaml",
+      "severity": "medium",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "ACCEPT: Manual trigger of a workflow that holds no release secrets."
+    },
+    {
+      "fingerprint": "ad24d8f75a173ff2e6dd3f1bdbdc394e46dee337e756f7b4bde01d1f3f72ea28",
+      "rule_id": "IAC-179",
+      "file_path": "docker-compose.demo.yml",
+      "severity": "medium",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "OWNER: Local demo file used by `relicta demo`, never deployed. Its images and their pinning are an open owner decision."
+    },
+    {
+      "fingerprint": "b61670ec56fdd4059425771171159a1c7766de1b8cc8f684e313acbcc18bda69",
+      "rule_id": "IAC-179",
+      "file_path": "docker-compose.demo.yml",
+      "severity": "medium",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "OWNER: Local demo file used by `relicta demo`, never deployed. Its images and their pinning are an open owner decision."
+    },
+    {
+      "fingerprint": "0790fd2cd196905c5ed2d7284a5d349047ccb8b2ca55051e1b0b20b10141be8a",
+      "rule_id": "IAC-501",
+      "file_path": "docker-compose.demo.yml",
+      "severity": "medium",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "OWNER: Local demo file used by `relicta demo`, never deployed. Its images and their pinning are an open owner decision."
+    },
+    {
+      "fingerprint": "aca565247005af8afbafc29412d20b3caba1a9ad26c7707d834f918876bc80d7",
+      "rule_id": "IAC-501",
+      "file_path": "docker-compose.demo.yml",
+      "severity": "medium",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "OWNER: Local demo file used by `relicta demo`, never deployed. Its images and their pinning are an open owner decision."
+    },
+    {
+      "fingerprint": "33722920b0b921108a7c3990ac3f54659688bdb719dd4fa963a28c33eb1aae03",
+      "rule_id": "PATH-001",
+      "file_path": "internal/application/monorepo/package_type.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: pkgPath comes from package discovery, which refuses paths that leave the repository (4.4.0); the marker is from a fixed list, and only its existence is checked."
+    },
+    {
+      "fingerprint": "aff378b1c911c267fb602d3b3df95d0df9cc83b019f0a0e17d7a701203a49e18",
+      "rule_id": "PATH-001",
+      "file_path": "internal/cli/init.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "f0ae7b8f5443812781e05ca1a23e903b879b9364d5825cd7e8c42995ba53b496",
+      "rule_id": "PATH-001",
+      "file_path": "internal/cli/plugin_dev.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "OPERATOR: `relicta plugin dev <path>` reads go.mod in the directory the operator named; that is the command's purpose."
+    },
+    {
+      "fingerprint": "0a6cd40e90be09639d1012c5eef27e108eea630bc881c5c04f1d3e64a2fabcea",
+      "rule_id": "PATH-001",
+      "file_path": "internal/cli/templates/detector.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "0a6cd40e90be09639d1012c5eef27e108eea630bc881c5c04f1d3e64a2fabcea",
+      "rule_id": "PATH-001",
+      "file_path": "internal/cli/templates/detector.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "503326daf04225cc7e523cee9bbbfc0c4e56c5218c1d7668e21949469c9dc8e5",
+      "rule_id": "PATH-001",
+      "file_path": "internal/cli/templates/detector.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "fe4cdc5a8bdc9f2ee29ef46cf3e8c86e61069d18c79c6ea4f08897ff0c870615",
+      "rule_id": "PATH-001",
+      "file_path": "internal/cli/verify.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "OPERATOR: --run-id is the operator's own flag, and the path stays under .relicta/releases of the current directory; the operator can read that file anyway."
+    },
+    {
+      "fingerprint": "478d2e71a5d566018d19dd7910f6b4e858f857dc1ed37d33e71aa5db601c32f0",
+      "rule_id": "PATH-001",
+      "file_path": "internal/config/loader.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "67d48a2bb37a5d680b38a67d12f18f18975f35c31727e66f11786e8ef2bfc2fb",
+      "rule_id": "PATH-001",
+      "file_path": "internal/config/loader.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "67d48a2bb37a5d680b38a67d12f18f18975f35c31727e66f11786e8ef2bfc2fb",
+      "rule_id": "PATH-001",
+      "file_path": "internal/config/loader.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "67d48a2bb37a5d680b38a67d12f18f18975f35c31727e66f11786e8ef2bfc2fb",
+      "rule_id": "PATH-001",
+      "file_path": "internal/config/loader.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "e3255650a22018e7f8a9318e60efc851367c72054d3a85545d4e87e35b93300a",
+      "rule_id": "PATH-001",
+      "file_path": "internal/config/loader.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "449e91a7f3bee89125fa25bfbe52dc6950681a55f81ac7a3033cb694efb7eef4",
+      "rule_id": "PATH-001",
+      "file_path": "internal/domain/workspace/fs_detector.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "634b23919328beee6c73639c4f56bbd9dffce50f1f9e53a88f633f089127c510",
+      "rule_id": "PATH-001",
+      "file_path": "internal/domain/workspace/fs_detector.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: Package paths come from package discovery, which refuses paths that leave the repository (4.4.0); this only checks that the path exists. The check lives in another function (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "d867c884096dc19742d218b941819cae4dcedd5385e045009be70ea4cb2e5784",
+      "rule_id": "PATH-001",
+      "file_path": "internal/domain/workspace/fs_detector.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "09cd5fb40ae38cf54f8709cf67fcd29f390231357d71fd30d5f84de3680b4fd4",
+      "rule_id": "PATH-001",
+      "file_path": "internal/fileutil/rootfiles.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: This is the containment check itself: it resolves the joined path to decide whether it leaves the repository root."
+    },
+    {
+      "fingerprint": "1f200c2241875f12d5424cc34869bea3c7627a4c71085fb4259246caf42118d1",
+      "rule_id": "PATH-001",
+      "file_path": "internal/fileutil/rootfiles.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: This is the containment check itself: it resolves the joined path to decide whether it leaves the repository root."
+    },
+    {
+      "fingerprint": "6d48f9288af9830dad3aaea631bb8884e8c889c8468494e849773d417729756a",
+      "rule_id": "PATH-001",
+      "file_path": "internal/infrastructure/workspace/detector.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "8854bdbff0b0bab29f4ebe0cc06f526b89336f9a763435f62bb7aef043532f1e",
+      "rule_id": "PATH-001",
+      "file_path": "internal/infrastructure/workspace/detector.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "e311fd4deacd1405f70b71cefb3401766dba7629a57b94fa36817dfd6a4472b8",
+      "rule_id": "PATH-001",
+      "file_path": "internal/plugin/manager.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "e0f9d1edef6ebf466204e8fe9fd7094ddf69a0f9727b9921ba76804402e5a284",
+      "rule_id": "PATH-001",
+      "file_path": "internal/plugin/manager/registry.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: The joined name comes from a constant list, a string literal or a directory listing; nothing outside the program chooses it (Nox-HQ/nox#1450)."
+    },
+    {
+      "fingerprint": "ba4a53a41ce397563196697de158ce929f89747ad6d4c34d19b3cecedf1a472d",
+      "rule_id": "SEC-325",
+      "file_path": "internal/security/masker_test.go",
+      "severity": "high",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "FIXTURE: Token-shaped input for the masker test; not a credential."
+    },
+    {
+      "fingerprint": "656bd9371423f6629c21fc1c1a4183dfff4fbbc15e9b05e667e263c1acc43229",
+      "rule_id": "TAINT-003",
+      "file_path": "internal/plugin/builtin/githubrelease/githubrelease_test.go",
+      "severity": "low",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "FIXTURE: A fake GitHub server in a test echoes the asset name into its JSON reply; test code, never served."
+    },
+    {
+      "fingerprint": "300da74023010b4f5192a492d55b17831fc1840750159be1c20fba2d52ed12b8",
+      "rule_id": "TAINT-004",
+      "file_path": "tools/gendocs/main.go",
+      "severity": "medium",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "OPERATOR: The output directory is the developer's own argument to the docs generator."
+    },
+    {
+      "fingerprint": "00d7b68e1d089325f9b499aa1da0c9b76b91fd04e1ddd2f38535a38bebe24997",
       "rule_id": "VULN-001",
-      "file_path": "go.mod",
+      "file_path": "Dockerfile",
       "severity": "info",
-      "created_at": "2026-08-08T09:01:35.852329Z"
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: Build stage only, and its apk add already floors busybox at 1.38.0-r13, which apk enforces; nox reads that floor only after an apk upgrade (Nox-HQ/nox#1539)."
     },
     {
-      "fingerprint": "4ae4b58676795e3e826a4f21f341612c52dfbedd392ba766d189e49b162791b3",
+      "fingerprint": "ada252343ac223337c6f6d4846f77a8e6748c30193f41fccf85bde44d9bf2a63",
       "rule_id": "VULN-001",
-      "file_path": "go.mod",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:04:53Z"
-    },
-    {
-      "fingerprint": "afb7223be89ca407c769f3c063ca13f2654ac3625aeae43e02854b965d16405f",
-      "rule_id": "VULN-002",
-      "file_path": "app/package-lock.json",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "f97116643c74831451b353ac2ab883742c0cc96d82a4486e3c53ddddb6552d66",
-      "rule_id": "VULN-002",
-      "file_path": "web/package-lock.json",
-      "severity": "medium",
-      "created_at": "2026-08-08T09:01:35.852329Z"
-    },
-    {
-      "fingerprint": "fefbf43884c16766c5ff199b2118e0bfdc0ef156128ecbd4ed14d8210a565850",
-      "rule_id": "DATA-001",
-      "file_path": "internal/domain/sourcecontrol/governance_id_test.go",
-      "severity": "medium",
-      "reason": "DATA-001 matches the SSH user in the scp-style git remotes used as test fixtures in governance_id_test.go. That user is the conventional one every git forge accepts, not a person's address. The fixtures exist because the parser must reduce an scp-style remote to the same identity as the https form, and that branch splits on the last colon, so it cannot be tested without the user-at-host shape. Rewriting the literal to dodge the pattern would leave a fixture that no longer resembles the remotes it stands for. Worded without quoting a remote, because an earlier version of this reason quoted one and the baseline file was then flagged by the same rule.",
-      "created_at": "2026-08-10T19:59:54.52539Z"
-    },
-    {
-      "fingerprint": "725920986743a927e7d49451a5b63239adedce2dbfb831762d2c2a18a4a53489",
-      "rule_id": "DATA-001",
-      "file_path": "internal/cgp/memory/outcome_tracker_identity_test.go",
-      "severity": "medium",
-      "created_at": "2026-08-11T16:40:00Z",
-      "reason": "Same fixture shape already reviewed for governance_id_test.go: DATA-001 matches the SSH user in an scp-style git remote used as a test fixture. That user is the conventional one every git forge accepts, not a person's address. The fixture exists because the outcome tracker must reduce every remote spelling to one identity \u2014 otherwise the same repository is keyed twice depending on how it was cloned \u2014 and the scp branch splits on the last colon, so it cannot be tested without the user-at-host shape. Rewriting the literal to dodge the pattern would leave a fixture that no longer resembles the remotes it stands for. Worded without quoting a remote, because quoting one causes this file to be flagged by the same rule."
-    },
-    {
-      "fingerprint": "4f0b64b6a65d98c006bae5c810d8376ca3bd7090dece22816499d670f2efc000",
-      "rule_id": "VULN-001",
-      "file_path": "go.mod",
-      "severity": "medium",
-      "created_at": "2026-08-17T14:45:00Z",
-      "reason": "GO-2026-5932: golang.org/x/crypto/openpgp is unmaintained and unsafe by design. It has no fixed version, so it cannot be cleared by upgrading. relicta imports no x/crypto package at all -- 'go mod why golang.org/x/crypto' answers 'main module does not need package' -- and the scan configured with reachability analysis reports the same finding as info with '(not reachable: the affected package is not linked by this build)'. It is in the module graph because modernc.org/sqlite (ADR-013) promotes golang.org/x/mod into go.mod, and clearing GO-2026-6179 and GO-2026-6180 there requires x/mod v0.40.0, which requires x/crypto v0.55.0. One unfixable and unreachable advisory accepted to fix two real ones. This fingerprint is the one the CI workflow computes; see the entry below for the other configuration."
-    },
-    {
-      "fingerprint": "966fddcbb45646aae656edfc396afafd6040f19011271cc0448f3c9ad206ed57",
-      "rule_id": "VULN-001",
-      "file_path": "go.mod",
+      "file_path": "Dockerfile",
       "severity": "info",
-      "created_at": "2026-08-17T14:45:00Z",
-      "reason": "The same GO-2026-5932 advisory as the entry above. Two entries for one finding because this repository runs nox in two configurations -- one with reachability analysis, one without -- and they fingerprint it differently: the reachability pass appends '(not reachable: the affected package is not linked by this build)' to the message and lowers the severity to info, and the fingerprint covers the message. Both were read from the failing runs' own findings.json artifacts, which is the only reliable source: a local nox is a different version again and matches neither."
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: Build stage only, and its apk add already floors busybox at 1.38.0-r13, which apk enforces; nox reads that floor only after an apk upgrade (Nox-HQ/nox#1539)."
     },
     {
-      "fingerprint": "5fd38944836d1d6ee20ef4b15039119f017c83209655a90d9f2fbf41d352af58",
+      "fingerprint": "bca851b064a32e390b90d693774d62ad540811ac16e148974360bd2fa17aaa09",
       "rule_id": "VULN-001",
-      "file_path": "go.mod",
+      "file_path": "Dockerfile",
       "severity": "info",
-      "created_at": "2026-08-18T15:30:00Z",
-      "reason": "GO-2026-6172 in github.com/lib/pq@v1.10.9. Five advisories published against that release with no fixed version \u2014 upgrading cannot clear them. relicta does not use lib/pq: its driver is pgx/v5, no file in the tree imports lib/pq, and `go list -deps ./cmd/relicta` does not contain it, so it is not in the shipped binary. It arrives through testcontainers-go/modules/postgres, which exists to start a database for tests. Fingerprint taken from the failing CI run's own findings.json, because a local nox is a different version and matches neither the baseline nor CI. Revisit if a fixed version appears or if anything in the tree starts importing it."
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: Build stage only, and its apk add already floors busybox at 1.38.0-r13, which apk enforces; nox reads that floor only after an apk upgrade (Nox-HQ/nox#1539)."
     },
     {
-      "fingerprint": "69d8d809851ac12cd4ec1da136b8a0c10b47a1b4757529af7af48d9bd653c944",
+      "fingerprint": "fc0e8a6a4b8ed2b5d6768ba1ac24a21d765348855f7d59c27cd714a6d0fb116b",
       "rule_id": "VULN-001",
-      "file_path": "go.mod",
+      "file_path": "Dockerfile",
       "severity": "info",
-      "created_at": "2026-08-18T15:30:00Z",
-      "reason": "GO-2026-6171 in github.com/lib/pq@v1.10.9. Five advisories published against that release with no fixed version \u2014 upgrading cannot clear them. relicta does not use lib/pq: its driver is pgx/v5, no file in the tree imports lib/pq, and `go list -deps ./cmd/relicta` does not contain it, so it is not in the shipped binary. It arrives through testcontainers-go/modules/postgres, which exists to start a database for tests. Fingerprint taken from the failing CI run's own findings.json, because a local nox is a different version and matches neither the baseline nor CI. Revisit if a fixed version appears or if anything in the tree starts importing it."
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "WRONG: Build stage only, and its apk add already floors busybox at 1.38.0-r13, which apk enforces; nox reads that floor only after an apk upgrade (Nox-HQ/nox#1539)."
     },
     {
-      "fingerprint": "12e6b3e0f0e9f1a0b9cec42424c80419840798e7e450fd6ee6685608c62aaff2",
+      "fingerprint": "4a1f2ff7f63cb68bf995c12f277a9b0ff5d1e8356f61b2d89c13a470db154daf",
       "rule_id": "VULN-001",
-      "file_path": "go.mod",
+      "file_path": "web/docker/Dockerfile",
       "severity": "info",
-      "created_at": "2026-08-18T15:30:00Z",
-      "reason": "GO-2026-6170 in github.com/lib/pq@v1.10.9. Five advisories published against that release with no fixed version \u2014 upgrading cannot clear them. relicta does not use lib/pq: its driver is pgx/v5, no file in the tree imports lib/pq, and `go list -deps ./cmd/relicta` does not contain it, so it is not in the shipped binary. It arrives through testcontainers-go/modules/postgres, which exists to start a database for tests. Fingerprint taken from the failing CI run's own findings.json, because a local nox is a different version and matches neither the baseline nor CI. Revisit if a fixed version appears or if anything in the tree starts importing it."
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "ACCEPT: Build stage only: the web image is built FROM nginx and copies only the built frontend, no system files, from this stage."
     },
     {
-      "fingerprint": "695da6dad5e65d724637495be449da223acfbac267b0d810479b96d097d4ec68",
+      "fingerprint": "64af0b38fbd38243e093cdd33f5d45641ddd1bcb5d8608c22ee612d02355df37",
       "rule_id": "VULN-001",
-      "file_path": "go.mod",
+      "file_path": "web/docker/Dockerfile",
       "severity": "info",
-      "created_at": "2026-08-18T15:30:00Z",
-      "reason": "GO-2026-6168 in github.com/lib/pq@v1.10.9. Five advisories published against that release with no fixed version \u2014 upgrading cannot clear them. relicta does not use lib/pq: its driver is pgx/v5, no file in the tree imports lib/pq, and `go list -deps ./cmd/relicta` does not contain it, so it is not in the shipped binary. It arrives through testcontainers-go/modules/postgres, which exists to start a database for tests. Fingerprint taken from the failing CI run's own findings.json, because a local nox is a different version and matches neither the baseline nor CI. Revisit if a fixed version appears or if anything in the tree starts importing it."
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "ACCEPT: Build stage only: the web image is built FROM nginx and copies only the built frontend, no system files, from this stage."
     },
     {
-      "fingerprint": "402cbe078729ab7dac815e48c9d16ccbbcb63ed16211edea5da052270b166831",
+      "fingerprint": "8908bdc76f11a6eeed4b091a2b425c9a5b15590eb6a94c825f6bfa9cfd1c7157",
       "rule_id": "VULN-001",
-      "file_path": "go.mod",
+      "file_path": "web/docker/Dockerfile",
       "severity": "info",
-      "created_at": "2026-08-18T15:30:00Z",
-      "reason": "GO-2026-6166 in github.com/lib/pq@v1.10.9. Five advisories published against that release with no fixed version \u2014 upgrading cannot clear them. relicta does not use lib/pq: its driver is pgx/v5, no file in the tree imports lib/pq, and `go list -deps ./cmd/relicta` does not contain it, so it is not in the shipped binary. It arrives through testcontainers-go/modules/postgres, which exists to start a database for tests. Fingerprint taken from the failing CI run's own findings.json, because a local nox is a different version and matches neither the baseline nor CI. Revisit if a fixed version appears or if anything in the tree starts importing it."
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "ACCEPT: Build stage only: the web image is built FROM nginx and copies only the built frontend, no system files, from this stage."
     },
     {
-      "fingerprint": "cba37825e1bca35b6f8eea5e2f5179fb8df8beb47e4dc9ee0c5830b986e7ed63",
+      "fingerprint": "a706f57dad27be5f9cf90a0e77282011bac5dbef3e504c480359139de622c953",
       "rule_id": "VULN-001",
-      "file_path": "go.mod",
-      "severity": "medium",
-      "created_at": "2026-08-18T15:40:00Z",
-      "reason": "GO-GO-2026-6166 in github.com/lib/pq@v1.10.9, fingerprinted by the scan configured WITHOUT reachability analysis \u2014 the sibling of the entry for the same advisory above. This repository runs nox twice per PR and the two disagree on severity (medium here, info there) and on fingerprint, because the fingerprint covers the message and the reachability pass appends to it. Same reasoning either way: no fixed version exists, relicta's driver is pgx/v5, nothing in the tree imports lib/pq, and it is absent from 'go list -deps ./cmd/relicta' \u2014 it arrives only through testcontainers-go."
-    },
-    {
-      "fingerprint": "564d7fb6d3cb98ced97fbb800c91168dcb88573eb98c6114c384c3564c48dbbb",
-      "rule_id": "VULN-001",
-      "file_path": "go.mod",
-      "severity": "medium",
-      "created_at": "2026-08-18T15:40:00Z",
-      "reason": "GO-GO-2026-6168 in github.com/lib/pq@v1.10.9, fingerprinted by the scan configured WITHOUT reachability analysis \u2014 the sibling of the entry for the same advisory above. This repository runs nox twice per PR and the two disagree on severity (medium here, info there) and on fingerprint, because the fingerprint covers the message and the reachability pass appends to it. Same reasoning either way: no fixed version exists, relicta's driver is pgx/v5, nothing in the tree imports lib/pq, and it is absent from 'go list -deps ./cmd/relicta' \u2014 it arrives only through testcontainers-go."
-    },
-    {
-      "fingerprint": "cf4ea95557e82eafd7ebbbbcff67615ac705583328a0637a07a2744a6f9408a6",
-      "rule_id": "VULN-001",
-      "file_path": "go.mod",
-      "severity": "medium",
-      "created_at": "2026-08-18T15:40:00Z",
-      "reason": "GO-GO-2026-6170 in github.com/lib/pq@v1.10.9, fingerprinted by the scan configured WITHOUT reachability analysis \u2014 the sibling of the entry for the same advisory above. This repository runs nox twice per PR and the two disagree on severity (medium here, info there) and on fingerprint, because the fingerprint covers the message and the reachability pass appends to it. Same reasoning either way: no fixed version exists, relicta's driver is pgx/v5, nothing in the tree imports lib/pq, and it is absent from 'go list -deps ./cmd/relicta' \u2014 it arrives only through testcontainers-go."
-    },
-    {
-      "fingerprint": "fdbf7373f0e13abad6feff16313d79da8ed5e81d05de469671b4b934989594bd",
-      "rule_id": "VULN-001",
-      "file_path": "go.mod",
-      "severity": "medium",
-      "created_at": "2026-08-18T15:40:00Z",
-      "reason": "GO-GO-2026-6171 in github.com/lib/pq@v1.10.9, fingerprinted by the scan configured WITHOUT reachability analysis \u2014 the sibling of the entry for the same advisory above. This repository runs nox twice per PR and the two disagree on severity (medium here, info there) and on fingerprint, because the fingerprint covers the message and the reachability pass appends to it. Same reasoning either way: no fixed version exists, relicta's driver is pgx/v5, nothing in the tree imports lib/pq, and it is absent from 'go list -deps ./cmd/relicta' \u2014 it arrives only through testcontainers-go."
-    },
-    {
-      "fingerprint": "e969889a45578decdb16965182bce28a979ec7f5c624140d4bc9bb5ae6736d65",
-      "rule_id": "VULN-001",
-      "file_path": "go.mod",
-      "severity": "medium",
-      "created_at": "2026-08-18T15:40:00Z",
-      "reason": "GO-GO-2026-6172 in github.com/lib/pq@v1.10.9, fingerprinted by the scan configured WITHOUT reachability analysis \u2014 the sibling of the entry for the same advisory above. This repository runs nox twice per PR and the two disagree on severity (medium here, info there) and on fingerprint, because the fingerprint covers the message and the reachability pass appends to it. Same reasoning either way: no fixed version exists, relicta's driver is pgx/v5, nothing in the tree imports lib/pq, and it is absent from 'go list -deps ./cmd/relicta' \u2014 it arrives only through testcontainers-go."
+      "file_path": "web/docker/Dockerfile",
+      "severity": "info",
+      "created_at": "2026-12-27T02:47:51Z",
+      "reason": "ACCEPT: Build stage only: the web image is built FROM nginx and copies only the built frontend, no system files, from this stage."
     }
   ]
 }
