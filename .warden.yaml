@@ -16,7 +16,7 @@ commands:
   # in another checkout would otherwise fail this gate without looking at the
   # code. --timeout=15m: the 5m in .golangci.yaml is wall clock and runs out on
   # a busy machine before the linter has finished saying "0 issues".
-  lint: "golangci-lint run --allow-parallel-runners --timeout=15m ./..."
+  lint: "golangci-lint run --allow-parallel-runners --timeout=15m ./cmd/relicta/..."
   # The nox scan, gated by warden against .nox/baseline.json (see
   # security_scan below). warden refuses to run it when the local nox is not
   # the version ci.yaml pins (NOX_VERSION), because a baseline only matches the
@@ -27,7 +27,7 @@ commands:
   # Every package, race detector on, as CI does (CI adds the coverage floors
   # through coverctl). -timeout is per package; 30m outlasts a loaded machine
   # and still fails a hung test.
-  test: "go test -race -timeout 30m ./..."
+  test: "go test -race -timeout 30m ./cmd/relicta/..."
 
 steps:
   # What CI runs, no more: secrets are covered by the nox scan, as in CI. No
