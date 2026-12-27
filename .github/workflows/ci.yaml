@@ -55,7 +55,9 @@ jobs:
           # v2.15.0: v2.13.0 is built with a Go older than 1.27 and cannot type-check
           # the 1.27 standard library ("could not import time"). Its one new finding
           # (predeclared: `cap` shadowed in internal/cgp/identity) is fixed alongside.
-          version: v2.15.0
+          # v2.16.0: the version the push gate runs locally (.warden.yaml), so both
+          # report the same findings; it reports none on this tree.
+          version: v2.16.0
           args: --timeout=5m
 
       - name: Run tests with coverage enforcement
