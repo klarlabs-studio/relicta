@@ -296,11 +296,9 @@ plugins:
   - name: github
     enabled: true
     config:
+      owner: your-org
+      repo: your-repo
       draft: false
-  - name: slack
-    enabled: true
-    config:
-      webhook: ${SLACK_WEBHOOK_URL}
 
 workflow:
   require_approval: true
@@ -426,44 +424,27 @@ Relicta follows the [Conventional Commits](https://www.conventionalcommits.org/)
 
 ## Plugins
 
-Relicta supports plugins for extending functionality:
+### GitHub Releases
 
-### GitHub Plugin
-
-Creates GitHub releases with release notes:
+The GitHub release step is built in: a `plugins` entry named `github` runs it, with nothing to install. It creates the release for the published tag and uploads the assets you list:
 
 ```yaml
 plugins:
   - name: github
     config:
+      owner: your-org
+      repo: your-repo
       draft: false
       prerelease: false
+      assets:
+        - "dist/*.tar.gz"
 ```
 
-### npm Plugin
+By default it creates the release only in CI (`CI=true` or `GITHUB_ACTIONS=true`, token from `GITHUB_TOKEN`). On your own computer it says so in one line and the publish succeeds; set `local: true` on the entry, or pass `--github-release`, to create the release from there. An existing release for the tag is left as it is.
 
-Publishes packages to npm registry:
+### Other Plugins
 
-```yaml
-plugins:
-  - name: npm
-    config:
-      access: public
-      registry: https://registry.npmjs.org
-```
-
-### Slack Plugin
-
-Sends release notifications to Slack:
-
-```yaml
-plugins:
-  - name: slack
-    config:
-      webhook: ${SLACK_WEBHOOK_URL}
-      notify_on_success: true
-      notify_on_error: true
-```
+Other plugins are separate binaries from plugin registries you add yourself (`relicta plugin registry add <name> <url>`); relicta has no built-in registry. See [docs/PLUGINS.md](docs/PLUGINS.md).
 
 ## MCP Integration
 

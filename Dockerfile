@@ -3,8 +3,11 @@ FROM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f366835
 
 WORKDIR /app
 
-# Install git for version info during build
-RUN apk add --no-cache git
+# Install git for version info during build. The busybox floor keeps the
+# build tools off busybox versions with known fixes (Alpine v3.25 1.38.0-r13:
+# CVE-2026-124747, CVE-2025-60876, CVE-2026-38753, CVE-2026-38755), also when
+# the same base digest is rebuilt.
+RUN apk add --no-cache git 'busybox>=1.38.0-r13'
 
 # Copy go mod files first for caching
 COPY go.mod go.sum ./
@@ -32,8 +35,12 @@ LABEL org.opencontainers.image.source="https://github.com/klarlabs-studio/relict
 # image can lag the repository), then install git (required for relicta to
 # work with git repos). This makes the build depend on the day it runs: the
 # digest pins the base image, not the packages apk installs on top of it.
+# The floor makes the fixes a requirement instead of whatever apk upgrade
+# found on build day (Alpine v3.25 busybox 1.38.0-r13: CVE-2026-124747,
+# CVE-2025-60876, CVE-2026-38753, CVE-2026-38755); the build fails if the
+# repository cannot provide it.
 RUN apk upgrade --no-cache && \
-    apk add --no-cache git ca-certificates tzdata
+    apk add --no-cache git ca-certificates tzdata 'busybox>=1.38.0-r13'
 
 # Create non-root user with specific UID/GID for better security
 RUN addgroup -g 1000 -S appgroup && \

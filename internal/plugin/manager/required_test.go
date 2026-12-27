@@ -101,7 +101,7 @@ func TestManager_InstallRequired(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", Registry{

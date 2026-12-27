@@ -246,6 +246,10 @@ func (m *Manager) getOrCreateManifest() (*Manifest, error) {
 
 // Install installs a plugin from the registry.
 func (m *Manager) Install(ctx context.Context, name string) error {
+	if !m.registry.hasEnabledRegistry() {
+		return noRegistryError(name)
+	}
+
 	// Get plugin info from registry
 	registry, err := m.registry.Fetch(ctx, false)
 	if err != nil {
@@ -326,6 +330,12 @@ func (m *Manager) InstallRequired(ctx context.Context, specs []string) ([]Requir
 					res.Version = p.Version
 				}
 			}
+			results = append(results, res)
+			continue
+		}
+
+		if !m.registry.hasEnabledRegistry() {
+			res.Err = noRegistryError(action.Requirement.Name)
 			results = append(results, res)
 			continue
 		}

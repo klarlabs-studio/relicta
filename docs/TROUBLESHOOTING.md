@@ -95,6 +95,9 @@ changelog:
 plugins:
   - name: github
     enabled: true
+    config:
+      owner: your-org
+      repo: your-repo
 ```
 
 ### "unknown versioning strategy"

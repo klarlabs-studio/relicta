@@ -1,0 +1,49 @@
+# warden gate — https://github.com/klarlabs-studio/warden
+#
+# The checks a push must pass on the machine that makes it, cheapest first, so
+# a formatting slip fails in seconds instead of after the race run. They mirror
+# what ci.yaml runs on every pull request: gofmt, golangci-lint, the nox scan
+# against the reviewed baseline, and the race tests.
+#
+# Hooks are installed per clone (`warden init --hooks=pre-push`). Status
+# publishing and trusted_keys are not set: they come with the decision on
+# required checks.
+
+commands:
+  # gofmt -s over the tree, the same check as `make fmt-check`. Seconds.
+  fmt: "make fmt-check"
+  # --allow-parallel-runners: golangci-lint takes a machine-wide lock, so a lint
+  # in another checkout would otherwise fail this gate without looking at the
+  # code. --timeout=15m: the 5m in .golangci.yaml is wall clock and runs out on
+  # a busy machine before the linter has finished saying "0 issues".
+  lint: "golangci-lint run --allow-parallel-runners --timeout=15m ./..."
+  # The nox scan, gated by warden against .nox/baseline.json (see
+  # security_scan below). warden refuses to run it when the local nox is not
+  # the version ci.yaml pins (NOX_VERSION), because a baseline only matches the
+  # nox release that wrote it.
+  # Same scan as ci.yaml: every severity; v2 fingerprints, the baseline's,
+  # are nox's default since 1.75.
+  security-scan: "nox scan ."
+  # Every package, race detector on, as CI does (CI adds the coverage floors
+  # through coverctl). -timeout is per package; 30m outlasts a loaded machine
+  # and still fails a hung test.
+  test: "go test -race -timeout 30m ./..."
+
+steps:
+  # What CI runs, no more: secrets are covered by the nox scan, as in CI. No
+  # `rebase` step: it rewrites the branch, and pushes here are never forced.
+  pre_commit: [fmt]
+  pre_push: [fmt, lint, security-scan, test]
+
+# A push from this gate is never forced.
+push:
+  force: never
+
+# One step at a time, in the order above: the gate stops at the first red
+# step, and the race run never competes with lint for the same cores.
+parallel: false
+
+security_scan:
+  # CI fails on any finding the reviewed baseline does not list, whoever
+  # added it; the gate does the same.
+  mode: total

@@ -7,6 +7,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### ⚠️ Behavior changes
+
+- **The `github` plugin is built in.** A `plugins:` entry named `github`
+  without a `path` now runs relicta's own GitHub release step. Nothing is
+  downloaded and no plugin binary is started. It reads the same configuration
+  as the former plugin: `owner`, `repo`, `token`, `draft`, `prerelease`,
+  `generate_release_notes`, `discussion_category` and `assets`. The token comes
+  from the config, then `GITHUB_TOKEN`, then `GH_TOKEN`. An entry with a `path`
+  still runs that binary.
+- **The GitHub release is created in CI, not on your computer.** By default
+  the step creates a release only when relicta runs in CI (`CI=true` or
+  `GITHUB_ACTIONS=true`). On a computer it creates nothing, prints one line
+  saying so, and the publish succeeds without a GitHub token. To create the
+  release from your computer, set `local: true` on the github entry or pass
+  `--github-release`. On macOS this is what already happened: the trust gate
+  refused the external plugin unless `--allow-untrusted-plugins` was given.
+- **Upgrade note for Linux users who publish from their own computer** with the
+  github plugin installed: there the plugin created the release, and now it
+  does not. Add `local: true` to the github entry, or pass
+  `--github-release`. In CI, nothing changes.
+- **An existing release is left as it is.** When a release for the tag
+  already exists, a draft included, the step does not create another one and
+  does not fail. It does not change that release's name, notes or settings. It
+  uploads only the configured assets the release does not have yet and never
+  replaces one. The same happens when a create loses the race with another
+  tool.
+- **Assets must exist below the working directory.** A pattern that matches
+  nothing, a path that leads outside by `..`, an absolute path or a symlink,
+  or a failed upload now fails the step. All assets are checked before the
+  release is created. The former plugin skipped such assets silently.
+- **Timeout.** The built-in step may run for 10 minutes; a `timeout` on the
+  plugin entry still wins. A step's own timeout is no longer cut off by the
+  2-minute limit per hook. That applies to external plugins with a longer
+  explicit timeout too.
+- **No built-in plugin registry.** relicta no longer adds a registry of its
+  own, and drops the old built-in registry addresses from a saved
+  `registries.yaml` (with a notice). `relicta plugin install` works only with
+  registries you add (`relicta plugin registry add <name> <url>`). Without
+  one, it says so. No registry name is reserved or protected any more.
+
+### Fixed
+
+- The GitHub release request names the release commit (`target_commitish`).
+  If GitHub has to create the tag itself, the tag lands on that commit, not on
+  the default branch's head.
+- `relicta version` of a binary built by `go install …@vX.Y.Z` reports that
+  version instead of `dev`.
+- The container images require the fixed busybox (and, in the web image,
+  zlib) from Alpine instead of relying on `apk upgrade` on build day.
+- `relicta init` on macOS detects the project in a temporary folder (below
+  `/private/var/folders`) instead of falling back to the current directory.
+  Only the system folders `/private/var/log`, `/private/var/run` and
+  `/private/var/db` stay refused.
+
 ## [4.4.0] - 2026-12-26
 
 ### ⚠️ Moved: the repository is now `klarlabs-studio/relicta`

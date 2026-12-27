@@ -16,15 +16,15 @@ var pluginRegistryCmd = &cobra.Command{
 	Short: "Manage plugin registries",
 	Long: `Manage plugin registries for discovering and installing plugins.
 
-Relicta supports multiple plugin registries. The official registry is always
-enabled and takes precedence. Community registries can be added to discover
-third-party plugins.
+Relicta has no plugin registry of its own. Add the registries you trust; a
+registry with a higher priority is checked first. The GitHub release step is
+built in and needs no registry.
 
 Examples:
   # List all configured registries
   relicta plugin registry list
 
-  # Add a community registry
+  # Add a registry
   relicta plugin registry add awesome-plugins https://example.com/registry.yaml
 
   # Remove a registry
@@ -46,7 +46,8 @@ var pluginRegistryAddCmd = &cobra.Command{
 	Short: "Add a new registry",
 	Long: `Add a new plugin registry.
 
-The registry should be a YAML file with the same format as the official registry.
+The registry is a YAML file in relicta's registry format (version, plugins with
+repository, version and per-platform sha256 checksums).
 Priority determines the order (higher = checked first). Default priority is 100.
 
 Example:
@@ -60,7 +61,7 @@ var pluginRegistryRemoveCmd = &cobra.Command{
 	Use:     "remove <name>",
 	Aliases: []string{"rm"},
 	Short:   "Remove a registry",
-	Long:    `Remove a plugin registry. The official registry cannot be removed.`,
+	Long:    `Remove a plugin registry.`,
 	Args:    cobra.ExactArgs(1),
 	RunE:    runPluginRegistryRemove,
 }
@@ -76,7 +77,7 @@ var pluginRegistryEnableCmd = &cobra.Command{
 var pluginRegistryDisableCmd = &cobra.Command{
 	Use:   "disable <name>",
 	Short: "Disable a registry",
-	Long:  `Disable a plugin registry without removing it. The official registry cannot be disabled.`,
+	Long:  `Disable a plugin registry without removing it.`,
 	Args:  cobra.ExactArgs(1),
 	RunE:  runPluginRegistryDisable,
 }
@@ -144,7 +145,8 @@ func runPluginRegistryList(cmd *cobra.Command, args []string) error {
 	registries := mgr.ListRegistries()
 
 	if len(registries) == 0 {
-		fmt.Println("No registries configured.")
+		fmt.Println("No registries configured. Relicta has no registry of its own;")
+		fmt.Println("add one you trust with: relicta plugin registry add <name> <url>")
 		return nil
 	}
 
@@ -159,13 +161,7 @@ func runPluginRegistryList(cmd *cobra.Command, args []string) error {
 			statusText = "disabled"
 		}
 
-		// Mark official registry
-		name := reg.Name
-		if reg.Name == manager.OfficialRegistryName {
-			name = fmt.Sprintf("%s (official)", reg.Name)
-		}
-
-		fmt.Printf("  %s %-20s  priority: %-4d  %s\n", statusIcon, name, reg.Priority, statusText)
+		fmt.Printf("  %s %-20s  priority: %-4d  %s\n", statusIcon, reg.Name, reg.Priority, statusText)
 		fmt.Printf("    %s\n", reg.URL)
 		fmt.Println()
 	}
@@ -238,11 +234,6 @@ func runPluginRegistryEnable(cmd *cobra.Command, args []string) error {
 
 func runPluginRegistryDisable(cmd *cobra.Command, args []string) error {
 	name := args[0]
-
-	// Prevent disabling official registry
-	if name == manager.OfficialRegistryName {
-		return fmt.Errorf("cannot disable the official registry")
-	}
 
 	mgr, err := newPluginManager()
 	if err != nil {

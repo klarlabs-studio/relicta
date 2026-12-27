@@ -61,6 +61,7 @@ relicta tag <tag> --commit <sha> [flags]
       --allow-untrusted-plugins[=true|false]   load plugins on best-effort sandbox platforms; review 'relicta plugin sandbox-status' first
       --ci[=true|false]                        CI/CD mode: auto-approve, JSON output, non-interactive
   -c, --config string                          config file (default: .relicta.yaml)
+      --github-release[=true|false]            let the github entry create the GitHub release from this computer; without it, only CI creates it
       --json[=true|false]                      output results as JSON
       --log string                             alias for --log-level
       --log-level string                       log level (debug, info, warn, error) (default "info")

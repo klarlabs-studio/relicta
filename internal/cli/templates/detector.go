@@ -141,9 +141,15 @@ var systemDirsRecursive = []string{
 	"/root",
 	"/var/log",
 	"/var/run",
-	"/private/etc", // macOS
-	"/private/var", // macOS
-	"C:\\Windows",  // Windows
+	// macOS: /etc and /var live under /private. Only the system parts of
+	// /private/var are blocked, as on Linux: /private/var/folders holds each
+	// user's temporary folders ($TMPDIR), where a checkout is the user's own.
+	"/private/etc",
+	"/private/var/log",
+	"/private/var/run",
+	"/private/var/db",
+	"/private/var/root",
+	"C:\\Windows", // Windows
 	"C:\\Program Files",
 	"C:\\ProgramData",
 }

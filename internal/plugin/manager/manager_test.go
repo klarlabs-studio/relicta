@@ -28,7 +28,7 @@ func TestManager_ListAvailable_Statuses(t *testing.T) {
 		UpdatedAt: time.Now(),
 	}
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", registry)
@@ -101,7 +101,7 @@ func TestManager_ListInstalled_MissingRegistryEntry(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", Registry{
@@ -146,7 +146,7 @@ func TestManager_GetPluginInfo_InstalledStatus(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", Registry{
@@ -251,7 +251,7 @@ func TestManager_Install_AlreadyInstalled(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", Registry{
@@ -292,7 +292,7 @@ func TestManager_Install_SaveManifestError(t *testing.T) {
 	manifestPath := filepath.Join(t.TempDir(), "manifest.yaml")
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", Registry{
@@ -363,7 +363,7 @@ func TestManager_ListAvailable_RegistryError(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "remote", URL: server.URL, Priority: 1, Enabled: true},
 	})
 
@@ -390,7 +390,7 @@ func TestManager_GetPluginInfo_NotFound(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", Registry{
@@ -418,7 +418,7 @@ func TestManager_Update_NotInstalled(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", Registry{
@@ -456,7 +456,7 @@ func TestManager_Update_InstallError(t *testing.T) {
 	}
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", Registry{
@@ -491,7 +491,7 @@ func TestManager_Install_SDKIncompatible(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", Registry{
@@ -521,7 +521,7 @@ func TestManager_Install_Success(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", Registry{
@@ -570,7 +570,7 @@ func TestManager_RegistryActions(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 	})
 
 	mgr := &Manager{
@@ -599,7 +599,7 @@ func TestManager_Update_NoUpdateAvailable(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", Registry{
@@ -648,7 +648,7 @@ updated_at: "` + time.Now().Format(time.RFC3339Nano) + `"`))
 	t.Cleanup(server.Close)
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "remote", URL: server.URL, Priority: 10, Enabled: true},
 	})
 
@@ -698,7 +698,7 @@ func TestManager_UpdateAll_HandlesErrors(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", Registry{
@@ -744,7 +744,7 @@ func TestManager_Search(t *testing.T) {
 	cacheDir := t.TempDir()
 
 	writeRegistryConfig(t, configDir, []RegistryEntry{
-		{Name: OfficialRegistryName, URL: OfficialRegistryURL, Priority: 1000, Enabled: false},
+		{Name: "disabled-example", URL: "https://registry.example.invalid/registry.yaml", Priority: 1000, Enabled: false},
 		{Name: "local", URL: "https://example.com/registry.yaml", Priority: 10, Enabled: true},
 	})
 	writeRegistryCache(t, cacheDir, "local", Registry{

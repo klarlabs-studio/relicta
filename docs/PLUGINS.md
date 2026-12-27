@@ -1,30 +1,38 @@
 # Relicta Plugins
 
-Plugins extend Relicta's functionality by integrating with external services. Plugins are separate binaries, installed with `relicta plugin install <name>` from the plugin registry.
+Plugins extend Relicta's functionality by integrating with external services. One step is built in: the [GitHub release step](#the-github-release-step), which needs no install. Other plugins are separate binaries, installed with `relicta plugin install <name>` from a plugin registry you add.
 
 ## Quick Start
 
+The GitHub release step runs from its `plugins` entry; there is nothing to install:
+
+```yaml
+plugins:
+  - name: github
+    config:
+      owner: your-org
+      repo: your-repo
+```
+
+For other plugins, add a registry first, then install from it:
+
 ```bash
-# List available plugins
+# Add a registry (relicta has no built-in one)
+relicta plugin registry add <name> <url>
+
+# List and install plugins from your registries
 relicta plugin list --available
-
-# Install a plugin
-relicta plugin install github
-
-# Enable the plugin
-relicta plugin enable github
+relicta plugin install <plugin>
 
 # View plugin details
-relicta plugin info github
+relicta plugin info <plugin>
 ```
 
 ## Available Plugins
 
-The registry lists one plugin: [GitHub](#github), which creates GitHub releases and uploads assets.
+Relicta ships one step of its own: [GitHub](#the-github-release-step), which creates GitHub releases and uploads assets.
 
-The registry used to list 29 more plugins (GitLab, Slack, Discord, Teams, npm, Homebrew, PyPI, Docker, Jira and others). They were removed: they were not tested against current Relicta releases and are no longer maintained. A plugin you already installed keeps working as before, but nothing updates it.
-
-The GitHub plugin will be replaced by a built-in GitHub release step that reads the same `plugins` configuration, so `.relicta.yaml` files that enable `github` keep working without a download.
+There is no built-in plugin registry. The registry that used to come with relicta listed 30 plugins (GitLab, Slack, Discord, Teams, npm, Homebrew, PyPI, Docker, Jira and others); they were not tested against current Relicta releases and are no longer maintained. A plugin you already installed keeps working as before, but nothing updates it. On upgrade, relicta drops the old built-in registry addresses from a saved `registries.yaml` and says so.
 
 ## Plugin Lifecycle Hooks
 
@@ -50,38 +58,43 @@ plugins:
 
 ---
 
-## The GitHub Plugin
+## The GitHub Release Step
 
-### GitHub
-
-Create GitHub releases and upload build artifacts.
-
-**Installation:**
-```bash
-relicta plugin install github
-relicta plugin enable github
-```
+Creates the GitHub release for the tag relicta published and uploads build artifacts. It is part of relicta: an entry named `github` without a `path` runs it. Nothing is downloaded and no plugin binary is started. An entry with a `path` runs that binary instead, as before.
 
 **Configuration:**
 ```yaml
 plugins:
   - name: github
-    enabled: true
     config:
-      owner: your-org              # Repository owner (auto-detected)
-      repo: your-repo              # Repository name (auto-detected)
+      owner: your-org              # Repository owner (required)
+      repo: your-repo              # Repository name (required)
       draft: false                 # Create as draft release
       prerelease: false            # Mark as pre-release
       generate_release_notes: false # Use GitHub's auto-generated notes
       discussion_category: ""      # Create discussion for release
+      local: false                 # Also create the release outside CI (see below)
       assets:                      # Files to upload as release assets
         - "dist/*.tar.gz"
         - "dist/*.zip"
         - "dist/checksums.txt"
 ```
 
-**Environment Variables:**
-- `GITHUB_TOKEN` - Required for authentication (auto-set in GitHub Actions)
+**Where it creates the release.** By default only in CI, that is when `CI=true` or `GITHUB_ACTIONS=true`. On your own computer the step creates nothing, prints one line saying so, and the publish succeeds without a GitHub token:
+
+```
+GitHub release not created here: CI publishes the release; set local: true on the github entry, or pass --github-release, to create it from here
+```
+
+To create the release from your computer, set `local: true` on the entry, or pass `--github-release` to the command (`RELICTA_GITHUB_RELEASE_LOCAL=true` does the same).
+
+**An existing release is left as it is.** When a release for the tag already exists, drafts included, the step does not create another one and does not fail. It does not change that release's name, notes or settings; it uploads only the configured assets the release does not have yet, and never replaces one.
+
+**Assets** must exist below the working directory. A pattern that matches nothing, a path that leads outside by `..`, an absolute path or a symlink, or a failed upload fails the step. All assets are checked before the release is created.
+
+**Token:** the `token` setting, then `GITHUB_TOKEN`, then `GH_TOKEN` (`GITHUB_TOKEN` is set in GitHub Actions; the job needs `contents: write`). The token never appears in logs or errors.
+
+**Timeout:** 10 minutes; a `timeout` on the entry wins.
 
 **Hooks:** `PostPublish`, `OnSuccess`, `OnError`
 
@@ -174,14 +187,13 @@ func main() {
 ### Plugin Discovery
 
 Relicta discovers plugins in:
-1. The plugin registry (via `relicta plugin install`)
+1. The registries you added (via `relicta plugin install`)
 2. `~/.relicta/plugins/` (global)
 3. `.relicta/plugins/` (project-local)
 
 ### Plugin SDK Resources
 
 - [Plugin SDK Repository](https://github.com/relicta-tech/relicta-plugin-sdk)
-- [Official Plugin Examples](https://github.com/relicta-tech/plugin-github)
 - [gRPC Protocol](https://github.com/relicta-tech/relicta-plugin-sdk/tree/main/proto)
 
 ---
@@ -191,19 +203,23 @@ Relicta discovers plugins in:
 ### Plugin Not Found
 
 ```
-Error: plugin 'github' not found
+Error: plugin 'my-plugin' not found
 ```
 
-**Solution**: Install the plugin:
-```bash
-relicta plugin install github
-relicta plugin enable github
+**Solution**: Install it from a registry you added (`relicta plugin registry add <name> <url>`), then `relicta plugin install my-plugin`. The `github` step needs no install.
+
+### GitHub Release Not Created
+
 ```
+GitHub release not created here: CI publishes the release; ...
+```
+
+**Solution**: This is the default outside CI. Set `local: true` on the github entry, or pass `--github-release`, to create the release from your computer.
 
 ### Plugin Failed to Execute
 
 ```
-Error: plugin 'github' failed: GitHub token is required (set GITHUB_TOKEN or configure token)
+Error: plugin 'github' failed: GitHub token is required (set GITHUB_TOKEN or GH_TOKEN, or configure token)
 ```
 
 **Solution**: Set required environment variables:
@@ -230,7 +246,7 @@ Error: plugin 'github' requires SDK version 2.0, got 1.0
 
 **Solution**: Update the plugin:
 ```bash
-relicta plugin update github
+relicta plugin update my-plugin
 ```
 
 ---
@@ -265,5 +281,5 @@ relicta plugin update github
 
 5. **Plugin Versioning** - Pin plugin versions for reproducible releases
    ```bash
-   relicta plugin install github@v2.0.0
+   relicta plugin install my-plugin@v2.0.0
    ```

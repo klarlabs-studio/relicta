@@ -23,6 +23,7 @@ import (
 
 	"github.com/relicta-tech/relicta/v4/internal/config"
 	"github.com/relicta-tech/relicta/v4/internal/logging"
+	"github.com/relicta-tech/relicta/v4/internal/plugin/builtin/githubrelease"
 	"github.com/relicta-tech/relicta/v4/internal/security"
 )
 
@@ -53,6 +54,10 @@ var (
 	// (e.g. macOS) until plugin signature verification ships. See
 	// `relicta plugin sandbox-status` for posture details.
 	allowUntrustedPlugins bool
+
+	// githubReleaseLocal lets the built-in GitHub release step create the
+	// release outside CI (--github-release).
+	githubReleaseLocal bool
 
 	// Global config
 	cfg *config.Config
@@ -132,6 +137,7 @@ Get started with 'relicta init' to set up your project.`,
 		// (an explicit opt-in that must raise the slog floor) apart from the
 		// "info" default the flag carries when untouched.
 		logLevelExplicit = cmd.Flags().Changed("log-level") || cmd.Flags().Changed("log")
+		applyGitHubReleaseFlag(githubReleaseLocal)
 		// Skip config loading for commands that don't need it
 		if cmd.Name() == "init" || cmd.Name() == "version" || cmd.Name() == "help" || cmd.Name() == "plugin" || cmd.Name() == "mcp" || cmd.Name() == "policy" || cmd.Parent() != nil && (cmd.Parent().Name() == "plugin" || cmd.Parent().Name() == "mcp" || cmd.Parent().Name() == "policy") {
 			return nil
@@ -224,6 +230,7 @@ func init() {
 	rootCmd.PersistentFlags().BoolVar(&ciMode, "ci", false, "CI/CD mode: auto-approve, JSON output, non-interactive")
 	rootCmd.PersistentFlags().BoolVar(&redactSecrets, "redact", false, "redact secrets and API keys from output (auto-enabled in CI mode)")
 	rootCmd.PersistentFlags().BoolVar(&allowUntrustedPlugins, "allow-untrusted-plugins", false, "load plugins on best-effort sandbox platforms; review 'relicta plugin sandbox-status' first")
+	rootCmd.PersistentFlags().BoolVar(&githubReleaseLocal, "github-release", false, "let the github entry create the GitHub release from this computer; without it, only CI creates it")
 	versionCmd.Flags().BoolVar(&versionProbeCognitive, "cognitive", false, "probe Mnemos and Chronos health status")
 
 	// Bind flags to viper (errors are non-fatal for flag binding)
@@ -909,4 +916,12 @@ func configuredTagPrefix() string {
 		return "v"
 	}
 	return cfg.Versioning.TagPrefix
+}
+
+// applyGitHubReleaseFlag hands --github-release to the built-in GitHub
+// release step, which reads it from the environment like CI's own variables.
+func applyGitHubReleaseFlag(on bool) {
+	if on {
+		_ = os.Setenv(githubrelease.EnvLocal, "true")
+	}
 }

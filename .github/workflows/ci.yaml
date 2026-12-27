@@ -21,7 +21,10 @@ env:
   # Pinned explicitly rather than "latest": the baseline is fingerprint-matched
   # against a specific rule set, so an unannounced nox upgrade would re-report
   # accepted findings as new. Bump deliberately, re-baselining in the same PR.
-  NOX_VERSION: '1.26.0'
+  NOX_VERSION: '1.75.1'
+  # sha256 of nox_${NOX_VERSION}_linux_amd64.tar.gz from the release's checksums.txt
+  # (signature bundle verified with cosign). Change both lines together.
+  NOX_SHA256: '1cdc09963b9975428fb01218ed39b1b928c2de9880b32e8ebb183103ab88fb99'
 
 # Cancel in-progress runs when a new commit is pushed
 concurrency:
@@ -55,7 +58,9 @@ jobs:
           # v2.15.0: v2.13.0 is built with a Go older than 1.27 and cannot type-check
           # the 1.27 standard library ("could not import time"). Its one new finding
           # (predeclared: `cap` shadowed in internal/cgp/identity) is fixed alongside.
-          version: v2.15.0
+          # v2.16.0: the version the push gate runs locally (.warden.yaml), so both
+          # report the same findings; it reports none on this tree.
+          version: v2.16.0
           args: --timeout=5m
 
       - name: Run tests with coverage enforcement
@@ -184,7 +189,10 @@ jobs:
 
       - name: Install nox
         run: |
-          curl -sSfL "https://github.com/nox-hq/nox/releases/download/v${NOX_VERSION}/nox_${NOX_VERSION}_linux_amd64.tar.gz" | tar xz -C /usr/local/bin nox
+          curl -sSfL -o nox.tar.gz "https://github.com/nox-hq/nox/releases/download/v${NOX_VERSION}/nox_${NOX_VERSION}_linux_amd64.tar.gz"
+          echo "${NOX_SHA256}  nox.tar.gz" | sha256sum -c -
+          tar xzf nox.tar.gz -C /usr/local/bin nox
+          rm nox.tar.gz
           nox version
 
       # nox is the single security scanner: secrets, IaC/workflow hygiene,
@@ -197,7 +205,7 @@ jobs:
           # baseline entries and re-reports them as new findings.
           NOX_FINGERPRINT_VERSION: "2"
         run: |
-          nox scan . -format json,sarif
+          nox scan . -format json,sarif -output .
           echo "## Nox Security Scan" >> $GITHUB_STEP_SUMMARY
           echo "Scan passed against the reviewed baseline (.nox/baseline.json)." >> $GITHUB_STEP_SUMMARY
 

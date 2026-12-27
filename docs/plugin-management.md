@@ -1,5 +1,10 @@
 # Plugin Management System
 
+> **Status:** design document, kept for its history. Since 4.5.0 the GitHub release step is
+> built into relicta (a `github` entry needs no install), and relicta has no built-in plugin
+> registry: `relicta plugin install` works with registries you add. For current use, see
+> [PLUGINS.md](PLUGINS.md).
+
 ## Problem Statement
 
 Current plugin UX is poor:

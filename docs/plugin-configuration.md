@@ -1,40 +1,45 @@
 # Plugin configuration
 
-What each first-party plugin accepts under `plugins[].config`.
+What the built-in GitHub release step, and the former first-party plugins, accept under
+`plugins[].config`.
 
 ```yaml
 plugins:
   - name: github
     enabled: true
     config:
+      owner: your-org
+      repo: your-repo
       draft: false
 ```
 
-Relicta passes this block through to the plugin verbatim — it is a `map[string]any` on the
-wire, and the plugin validates it. **Each plugin repository is authoritative**; the tables
-below are a convenience and can lag behind a plugin release.
+The `github` entry runs relicta's built-in step, and relicta validates its block. For any other
+plugin, relicta passes the block through verbatim — it is a `map[string]any` on the wire, and the
+plugin validates it.
 
-This used to be six Go structs in `internal/config/schema.go` that nothing referenced: not the
-loader, not the validator, not the plugin manager. They could not validate a plugin's config
-because nothing ever built one, and they showed up in every unread-configuration sweep as forty
-fields with no reader. Documentation is what they were; documentation is where they now live.
-
-## GitHub
-
-GitHubPluginConfig is the configuration for the GitHub plugin.
+## GitHub (built in)
 
 | key | type | meaning |
 |---|---|---|
-| `owner` | `string` | Owner is the repository owner. |
-| `repo` | `string` | Repo is the repository name. |
-| `token` | `string` | Token is the GitHub token (can use environment variable expansion). |
-| `draft` | `bool` | Draft creates the release as a draft. |
-| `prerelease` | `bool` | Prerelease marks the release as a prerelease. |
-| `generate_release_notes` | `bool` | GenerateReleaseNotes uses GitHub's auto-generated release notes. |
-| `assets` | `[]string` | Assets is a list of files to upload as release assets. |
-| `discussion_category` | `string` | DiscussionCategory creates a discussion for the release. |
+| `owner` | `string` | Repository owner. Required. |
+| `repo` | `string` | Repository name. Required. |
+| `token` | `string` | GitHub token; when unset, `GITHUB_TOKEN`, then `GH_TOKEN`. Prefer the environment. |
+| `draft` | `bool` | Create the release as a draft. |
+| `prerelease` | `bool` | Mark the release as a prerelease. |
+| `generate_release_notes` | `bool` | Use GitHub's auto-generated release notes. |
+| `assets` | `[]string` | Files or glob patterns to upload, below the working directory. A pattern that matches nothing fails the step. |
+| `discussion_category` | `string` | Create a discussion for the release in this category. |
+| `local` | `bool` | Also create the release outside CI. By default the step creates it only when `CI` or `GITHUB_ACTIONS` is true; `--github-release` or `RELICTA_GITHUB_RELEASE_LOCAL=true` do the same as `local: true`. |
 
-## NPM
+An entry with a `path` runs that plugin binary instead of the built-in step.
+
+## Former first-party plugins
+
+The plugins below are no longer listed in any registry relicta ships, and no longer maintained.
+The tables describe their last released configuration, for installed copies; each plugin's own
+repository is authoritative.
+
+### NPM
 
 NPMPluginConfig is the configuration for the npm plugin.
 
@@ -47,7 +52,7 @@ NPMPluginConfig is the configuration for the npm plugin.
 | `dry_run` | `bool` | DryRun performs a dry-run publish. |
 | `package_dir` | `string` | PackageDir is the directory containing package.json. |
 
-## Slack
+### Slack
 
 SlackPluginConfig is the configuration for the Slack plugin.
 
@@ -63,7 +68,7 @@ SlackPluginConfig is the configuration for the Slack plugin.
 | `include_changelog` | `bool` | IncludeChangelog includes changelog in the notification. |
 | `mentions` | `[]string` | Mentions is a list of users/groups to mention. |
 
-## Discord
+### Discord
 
 DiscordPluginConfig is the configuration for the Discord plugin.
 
@@ -79,7 +84,7 @@ DiscordPluginConfig is the configuration for the Discord plugin.
 | `thread_id` | `string` | ThreadID posts to a specific thread within the channel (optional). |
 | `color` | `int` | Color is the embed color in decimal (default varies by status). |
 
-## GitLab
+### GitLab
 
 GitLabPluginConfig is the configuration for the GitLab plugin.
 
@@ -96,7 +101,7 @@ GitLabPluginConfig is the configuration for the GitLab plugin.
 | `assets` | `[]string` | Assets is a list of files to upload as release assets. |
 | `asset_links` | list of `{name, url, filepath, link_type}` | AssetLinks is a list of external asset links. |
 
-## Jira
+### Jira
 
 JiraPluginConfig is the configuration for the Jira plugin.
 
@@ -117,7 +122,7 @@ JiraPluginConfig is the configuration for the Jira plugin.
 | `version_prefix` | `string` | VersionPrefix is a prefix for the Jira version name (e.g., "v"). |
 | `version_description` | `string` | VersionDescription is a description template for the Jira version. |
 
-### GitLab asset links
+#### GitLab asset links
 
 Each entry of `asset_links`:
 

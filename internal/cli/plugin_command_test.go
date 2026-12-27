@@ -245,7 +245,7 @@ func TestRunPluginRegistryListOutputsEntries(t *testing.T) {
 		return &stubPluginManager{
 			listRegistries: func() []manager.RegistryEntry {
 				return []manager.RegistryEntry{
-					{Name: manager.OfficialRegistryName, URL: "https://example.com", Enabled: true, Priority: 100},
+					{Name: "company", URL: "https://example.com", Enabled: true, Priority: 100},
 					{Name: "community", URL: "https://community.example/registry.yaml", Enabled: false, Priority: 50},
 				}
 			},
@@ -262,8 +262,30 @@ func TestRunPluginRegistryListOutputsEntries(t *testing.T) {
 	if !strings.Contains(out, "Plugin Registries:") {
 		t.Fatalf("expected registry header, got %q", out)
 	}
-	if !strings.Contains(out, "(official)") {
-		t.Fatalf("expected official registry mentioned, got %q", out)
+	if strings.Contains(out, "official") {
+		t.Fatalf("no registry is official any more, got %q", out)
+	}
+	if !strings.Contains(out, "company") || !strings.Contains(out, "community") {
+		t.Fatalf("expected both registries listed, got %q", out)
+	}
+}
+
+func TestRunPluginRegistryListWithoutRegistriesSaysHowToAddOne(t *testing.T) {
+	origManager := newPluginManager
+	defer func() { newPluginManager = origManager }()
+	newPluginManager = func() (pluginManager, error) {
+		return &stubPluginManager{listRegistries: func() []manager.RegistryEntry { return nil }}, nil
+	}
+
+	cmd := &cobra.Command{}
+	cmd.SetContext(context.Background())
+	out := capturePluginStdout(func() {
+		if err := runPluginRegistryList(cmd, nil); err != nil {
+			t.Fatalf("runPluginRegistryList error: %v", err)
+		}
+	})
+	if !strings.Contains(out, "relicta plugin registry add") {
+		t.Fatalf("empty registry list does not say how to add one: %q", out)
 	}
 }
 
@@ -342,8 +364,12 @@ func TestRunPluginRegistryRemoveEnableDisable(t *testing.T) {
 		t.Fatalf("expected disabled registry to be community, got %s", disabled)
 	}
 
-	if err := runPluginRegistryDisable(cmd, []string{manager.OfficialRegistryName}); err == nil {
-		t.Fatalf("expected error when disabling official registry")
+	// No registry is protected any more; "official" is an ordinary name.
+	if err := runPluginRegistryDisable(cmd, []string{"official"}); err != nil {
+		t.Fatalf("disabling a registry named official: %v", err)
+	}
+	if disabled != "official" {
+		t.Fatalf("expected disabled registry to be official, got %s", disabled)
 	}
 }
 

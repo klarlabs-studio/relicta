@@ -147,7 +147,8 @@ func (m *Manager) LoadPlugins(ctx context.Context) error {
 	// Empty configs and all-disabled configs short-circuit so commands that
 	// don't use plugins (e.g. `relicta plan`, `relicta report`) work normally
 	// on best-effort sandbox platforms without requiring the opt-in flag.
-	if m.hasEnabledPlugins() {
+	// Built-in steps run no outside code, so they do not need the opt-in.
+	if m.hasEnabledExternalPlugins() {
 		if err := m.trustGateBlocks(); err != nil {
 			return errors.PluginWrap(err, op, "trust gate refused plugin load")
 		}
@@ -223,12 +224,15 @@ func (m *Manager) ensurePluginLoaded(ctx context.Context, name string) (*loadedP
 
 	// Trust gate: refuse to load on best-effort sandbox platforms unless the
 	// operator explicitly opted in. Cached as a load error so subsequent calls
-	// fail fast instead of re-evaluating.
-	if err := m.trustGateBlocks(); err != nil {
-		m.mu.Lock()
-		m.loadErrors[name] = err
-		m.mu.Unlock()
-		return nil, err
+	// fail fast instead of re-evaluating. Built-in steps run no outside code
+	// and are exempt.
+	if _, builtin := builtinFor(cfg); !builtin {
+		if err := m.trustGateBlocks(); err != nil {
+			m.mu.Lock()
+			m.loadErrors[name] = err
+			m.mu.Unlock()
+			return nil, err
+		}
 	}
 
 	// Load the plugin (sync.Once ensures this happens only once)
@@ -258,6 +262,10 @@ func (m *Manager) ensurePluginLoaded(ctx context.Context, name string) (*loadedP
 
 // loadPlugin loads a single plugin.
 func (m *Manager) loadPlugin(ctx context.Context, cfg *config.PluginConfig) error {
+	if step, ok := builtinFor(cfg); ok {
+		return m.loadBuiltin(ctx, cfg, step)
+	}
+
 	// Find plugin binary
 	pluginPath, err := m.findPluginBinary(cfg)
 	if err != nil {
@@ -575,7 +583,7 @@ func (m *Manager) ExecuteHook(ctx context.Context, hook plugin.Hook, releaseCtx 
 
 	// Apply global timeout for all plugin executions
 	// This prevents the entire hook execution from taking too long
-	globalCtx, globalCancel := context.WithTimeout(ctx, MaxGlobalHookTimeout)
+	globalCtx, globalCancel := context.WithTimeout(ctx, hookTimeout(toExecute))
 	defer globalCancel()
 
 	// Get dry run setting (read config while we have access)
@@ -713,6 +721,19 @@ func (m *Manager) ExecuteHook(ctx context.Context, hook plugin.Hook, releaseCtx 
 	}
 
 	return filteredResults, nil
+}
+
+// hookTimeout is the deadline for one hook: MaxGlobalHookTimeout, or the
+// longest per-step timeout when a step was given more (the built-in GitHub
+// release step uploads for minutes). Each step still stops at its own timeout.
+func hookTimeout(toExecute []pluginExecInfo) time.Duration {
+	d := MaxGlobalHookTimeout
+	for _, e := range toExecute {
+		if e.timeout > d {
+			d = e.timeout
+		}
+	}
+	return d
 }
 
 // collectPluginsForHook collects plugins that support the given hook.

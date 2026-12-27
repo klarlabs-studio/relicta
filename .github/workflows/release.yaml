@@ -82,7 +82,6 @@ jobs:
     permissions:
       contents: write       # Create releases and upload assets
       id-token: write       # OIDC token for Sigstore signing
-      packages: write       # Push container images (if needed)
       attestations: write   # Artifact attestations
 
     steps:

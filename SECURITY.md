@@ -82,7 +82,9 @@ plugins:
   - name: github
     enabled: true
     config:
-      # Use GITHUB_TOKEN from CI/CD, avoid personal tokens in config
+      owner: your-org
+      repo: your-repo
+      # The token comes from GITHUB_TOKEN in CI/CD; avoid personal tokens in config
 ```
 
 ### Environment Variables
