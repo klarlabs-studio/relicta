@@ -94,6 +94,48 @@ func TestNewDetector_SystemDirectoryProtection(t *testing.T) {
 			basePath: "/tmp/test",
 			wantCwd:  false, // /tmp subdirectories allowed for test temp dirs
 		},
+		{
+			// macOS keeps each user's temporary folders here ($TMPDIR); a
+			// checkout in one is the user's own, as under /tmp.
+			name:     "macOS per-user temporary folder allowed",
+			basePath: "/private/var/folders/wz/abc123/T/checkout",
+			wantCwd:  false,
+		},
+		{
+			name:     "macOS var log blocked",
+			basePath: "/private/var/log",
+			wantCwd:  true,
+		},
+		{
+			name:     "macOS var log subdirectory blocked",
+			basePath: "/private/var/log/system",
+			wantCwd:  true,
+		},
+		{
+			name:     "macOS var run blocked",
+			basePath: "/private/var/run",
+			wantCwd:  true,
+		},
+		{
+			name:     "macOS var db blocked",
+			basePath: "/private/var/db",
+			wantCwd:  true,
+		},
+		{
+			name:     "macOS var db subdirectory blocked",
+			basePath: "/private/var/db/sudo",
+			wantCwd:  true,
+		},
+		{
+			name:     "macOS root home blocked",
+			basePath: "/private/var/root",
+			wantCwd:  true,
+		},
+		{
+			name:     "macOS etc blocked",
+			basePath: "/private/etc",
+			wantCwd:  true,
+		},
 	}
 
 	for _, tt := range tests {

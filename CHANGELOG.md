@@ -56,6 +56,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   version instead of `dev`.
 - The container images require the fixed busybox (and, in the web image,
   zlib) from Alpine instead of relying on `apk upgrade` on build day.
+- `relicta init` on macOS detects the project in a temporary folder (below
+  `/private/var/folders`) instead of falling back to the current directory.
+  Only the system folders `/private/var/log`, `/private/var/run` and
+  `/private/var/db` stay refused.
 
 ## [4.4.0] - 2026-12-26
 
